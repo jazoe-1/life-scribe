@@ -726,9 +726,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                           <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 1.5 }}>
                             第一卷 · 2026
                           </Text>
-                          <Text style={{ color: c.ink, fontSize: 24, fontWeight: '600' }}>
-                            {library.settings.bookTitle}
-                          </Text>
+                          <Text style={{ color: c.ink, fontSize: 24, fontWeight: '600' }}>未命名自传</Text>
                           <Text style={{ color: c.muted, fontSize: 11, lineHeight: 18 }}>
                             每一段生活，都有自己的位置。
                           </Text>
