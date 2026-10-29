@@ -13,6 +13,7 @@
 - 当前审计剩余 22 条未勾选项，按 10 类归并；Docker/Redis runtime、迁移、worker 重启恢复和录音时间戳协议链路已通过，剩余的是 `echo`/`deliver` 独立任务语义及其他外部验收。
 - Docker 日志曾显示 `disk not found: no sd* disk in /sys/block with wwid ending by 48231246858a545c6763bd61`；根因是 VHDX 元数据日志未回放。已保留 `F:\Docker\backup-pre-qemu` 备份，未执行 factory reset 或删除/移动数据盘。
 - Phase 0 逐项依据见 [`PHASE0-CUSTOM-ACCEPTANCE.md`](./PHASE0-CUSTOM-ACCEPTANCE.md)、[`PHASE0-REPORT-2026-10-28.md`](./PHASE0-REPORT-2026-10-28.md) 和 [`PHASE0-RUNBOOK.md`](./PHASE0-RUNBOOK.md)。
+- UI refactor pass: native mobile now has an immersive Echo hero, dark translucent bottom tabs, mobile Book cover/stat cards; desktop now has a compact glass shell, assistant card, book cover/stat summary, and translucent chapter panel. Full UI parity remains tracked in `REMAINING-GOAL.md`.
 - Samsung Galaxy Note9 is authorized for USB debugging/RSA; ADB reports `SM-N960U1` on Android 10. LAN mobile-web text capture/save/reload passed. Official Expo Go SDK 56.0.4 now loads after the Expo Go notification guard; native camera permission, preview, capture, and local photo save passed. Microphone permission, short recording, stop, local audio save, and the Book audio card passed after guarding released AudioRecorder cleanup; standalone APK/development-build, lock-screen, and background notification checks remain open. Evidence and procedure: [`SAMSUNG-REAL-DEVICE-TEST.md`](./SAMSUNG-REAL-DEVICE-TEST.md).
 
 本轮已完成并已验证：
