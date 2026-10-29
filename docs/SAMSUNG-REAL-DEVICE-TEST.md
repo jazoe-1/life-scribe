@@ -43,3 +43,11 @@ Expo Go 可手动打开 `exp://192.168.1.105:8081`。手机和电脑必须在同
 - 恢复：锁屏/切后台/强制结束后重新打开，确认未提交素材仍在恢复页，不能重复提交同一任务。
 
 独立 APK、系统级后台任务、锁屏准点通知和签名安装必须在 Android SDK/dev build 可用后继续验收；Expo Go 结果不能替代这些原生验收。
+
+## 2026-10-29 physical mobile-web smoke
+
+USB debugging and RSA authorization are complete. `adb devices -l` reports `SM-N960U1` (Android 10). `adb reverse tcp:8081 tcp:8081` exposed the LAN app to Samsung Internet at `http://127.0.0.1:8081/`.
+
+Verified on the physical phone: open capture, enter text, save to Book, open Book, and reload with the record still present. Evidence: `.work/note9-unicode-real-data.json`, `.work/note9-real-reopen.json`, `.work/note9-real-reopen.png`.
+
+Expo Go is not installed and there is no standalone APK yet, so native camera, audio, background/lock-screen notifications, and permission-dialog checks remain open.
