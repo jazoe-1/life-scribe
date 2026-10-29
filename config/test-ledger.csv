@@ -35,3 +35,7 @@ T9.3,pdf,pnpm check:epub,not_run,PDF/export checks need a dedicated command; sys
 T10.1,ledger,Get-Content config/test-ledger.csv,passed,Machine-readable Phase 0 ledger added with status and evidence columns,2026-10-28,5abab1e
 T10.2,smoke,pnpm test + pnpm test:e2e + desktop smoke,passed,44 unit files/278 tests and 72 browser tests passed; desktop smoke/storage/native/build passed,2026-10-28,5abab1e
 T10.3,phase0-report,Get-Content docs/PHASE0-CUSTOM-ACCEPTANCE.md,passed,Phase 0 mapping and explicit blockers are documented,2026-10-28,5abab1e
+M1.1,samsung-connection,adb devices -l,blocked,Galaxy Note9 is visible as MTP but USB debugging/RSA authorization is not enabled; ADB list is empty,2026-10-28,uncommitted
+M1.2,expo-lan,Invoke-WebRequest http://192.168.1.105:8081,passed,Expo LAN development server responds locally and is ready for Expo Go,2026-10-28,uncommitted
+M1.3,physical-capture,Expo Go camera and recording checklist,blocked,Requires phone-side USB debugging or Expo Go launch and manual camera/microphone actions,2026-10-28,uncommitted
+M1.4,android-build,pnpm --filter @life/mobile android,blocked,Android SDK and JDK build chain are not installed; Android Studio download stalled,2026-10-28,uncommitted

@@ -15,6 +15,8 @@
 
 本轮 Windows 模拟设备验收已经完成：桌面与 mobile-web E2E 72/72、单测 278/278、桌面存储 7/7、Smoke 和 Windows NSIS 构建均通过。可在本机继续完成的下一项是 Docker 恢复后的迁移/Compose/worker 重启验收；macOS、真机、真实供应商、正式账户和实体阅读器仍依赖外部环境。
 
+Samsung Galaxy Note9 已接入 Windows 并被识别为 MTP，Expo LAN 服务已启动；开启 USB 调试并接受 RSA 后即可继续真机相机/录音/恢复验收。当前 ADB 设备列表为空，不能把这一步记为真机通过。
+
 ## 2026-10-28 本轮进展
 
 - 已补齐 `PackagingProfile`、`PromptRun`、长期记忆、助手线程、封存页、通知排期、授权和书页统计等首版领域模型；其中讲法、提示词、记忆、授权、统计已有基础 UI。

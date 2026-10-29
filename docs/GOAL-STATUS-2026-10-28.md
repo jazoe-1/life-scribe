@@ -13,6 +13,7 @@
 - 当前审计剩余 24 条未勾选项，按 10 类归并；worker 六队列代码已经存在，尚未完成的是 Docker/Redis runtime 验收和 `echo`/`deliver` 的独立任务语义。
 - Docker 日志曾显示 `disk not found: no sd* disk in /sys/block with wwid ending by 48231246858a545c6763bd61`；根因是 VHDX 元数据日志未回放。已保留 `F:\Docker\backup-pre-qemu` 备份，未执行 factory reset 或删除/移动数据盘。
 - Phase 0 逐项依据见 [`PHASE0-CUSTOM-ACCEPTANCE.md`](./PHASE0-CUSTOM-ACCEPTANCE.md)、[`PHASE0-REPORT-2026-10-28.md`](./PHASE0-REPORT-2026-10-28.md) 和 [`PHASE0-RUNBOOK.md`](./PHASE0-RUNBOOK.md)。
+- Samsung Galaxy Note9 已被 Windows 识别为 MTP/USB 设备，Expo LAN 服务已在 `192.168.1.105:8081` 启动；由于手机尚未开启 USB 调试，真机 ADB/Expo Go 采集仍记录为 blocked，步骤见 [`SAMSUNG-REAL-DEVICE-TEST.md`](./SAMSUNG-REAL-DEVICE-TEST.md)。
 
 本轮已完成并已验证：
 
