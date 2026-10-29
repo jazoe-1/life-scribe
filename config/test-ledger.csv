@@ -2,15 +2,15 @@
 T1.1,monorepo,pnpm typecheck,passed,TypeScript workspace check passed after Phase 0 additions,2026-10-28,5abab1e
 T1.2,engineering,pnpm lint,passed,lint alias passed format and type checks,2026-10-28,5abab1e
 T1.3,configuration,pnpm check:infra,passed,Static infrastructure wiring check passed; runtime checks remain separate,2026-10-28,5abab1e
-T2.1,infrastructure,pnpm check:infra:runtime,blocked,Docker Desktop API is still starting and WSL engine ping is unavailable; canonical data disk is F:\\Docker,2026-10-28,5abab1e
+T2.1,infrastructure,pnpm check:infra:runtime,passed,Compose runtime passed with Postgres Redis API worker health and restart recovery; Docker data disk was repaired from backup,2026-10-28,5abab1e
 T2.2,runbook,Get-Content docs/PHASE0-RUNBOOK.md,passed,Phase 0 Windows and Docker runbook added,2026-10-28,5abab1e
-T2.3,health,pnpm check:infra:runtime,blocked,Postgres/Redis/API runtime health cannot be checked until Docker engine responds,2026-10-28,5abab1e
+T2.3,health,pnpm check:infra:runtime,passed,Postgres Redis API and worker health checks passed and cleanup completed,2026-10-28,5abab1e
 T3.1,providers,pnpm test -- packages/sync/src/byok.test.ts apps/api/src/service.test.ts,passed,Provider routing and BYOK regression fixtures are present; local fixtures are the Phase 0 contract,2026-10-28,5abab1e
 T3.2,routing,pnpm test -- packages/sync/src/billing.test.ts apps/api/src/billing.test.ts,passed,Routing and cost-boundary fixtures pass in the current unit-test baseline,2026-10-28,5abab1e
 T3.3,usage-ledger,pnpm test -- packages/sync/src/billing.test.ts apps/api/src/billing.test.ts,passed,Usage ledger fields and billing behavior covered by existing tests,2026-10-28,5abab1e
 T3.4,media,pnpm test -- packages/sync/src/illustration.test.ts apps/api/src/media.test.ts,passed,Image/ASR mock protocol regression tests are present,2026-10-28,5abab1e
 T3.5,test-budget,pnpm test -- packages/sync/src/billing.test.ts,passed,Production-style warning/pause rules remain enabled; tests use fixture budgets,2026-10-28,5abab1e
-T4.1,schema-migrations,pnpm db:migrate,not_run,Idempotent migration command is registered but needs a reachable PostgreSQL instance,2026-10-28,5abab1e
+T4.1,schema-migrations,pnpm db:migrate,passed,Migration command applied against an isolated Docker Postgres on host port 15432 with retry for startup readiness,2026-10-28,5abab1e
 T4.2,auth,pnpm test -- packages/sync/src/identity.test.ts apps/api/src/identity.test.ts,passed,Bearer/enrollment/pairing/recovery and owner-isolation fixtures are covered,2026-10-28,5abab1e
 T4.3,fixtures,pnpm seed:reset,passed,Protected local file seed reset command is registered; it refuses when DATABASE_URL is set,2026-10-28,5abab1e
 T4.4,community-fixtures,pnpm test -- packages/sync/src/community.test.ts apps/api/src/community.test.ts apps/api/src/letters.test.ts,passed,"Community and letters fixtures include reports, blocks, moderation and sync paths",2026-10-28,5abab1e

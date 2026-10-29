@@ -128,6 +128,8 @@ const runtimeEnv = {
   ...process.env,
   POSTGRES_PASSWORD: process.env.POSTGRES_PASSWORD || 'life_runtime_check',
   SERVER_DATA_KEY: process.env.SERVER_DATA_KEY || randomBytes(32).toString('base64'),
+  POSTGRES_HOST_PORT: process.env.POSTGRES_HOST_PORT || '15432',
+  REDIS_HOST_PORT: process.env.REDIS_HOST_PORT || '16379',
 };
 let report = { ...base, status: 'failed', runtimeChecked: true };
 let started = false;

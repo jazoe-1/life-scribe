@@ -13,6 +13,8 @@
 - `pnpm build:desktop`：生成 x64 NSIS 安装包 `apps/desktop/src-tauri/target/release/bundle/nsis/Life Scribe_0.1.0_x64-setup.exe`。
 - `pnpm check:infra`：Compose 静态 wiring 通过。
 - `pnpm seed:reset`：在受保护的 workspace 临时目录成功重建本地 seed 目录。
+- `pnpm check:infra:runtime`：Compose 构建、Postgres/Redis/API/worker 健康检查、API/worker 重启恢复和清理全部通过。
+- `pnpm db:migrate`：在隔离端口 `15432` 的 Docker Postgres 上成功应用迁移；命令包含启动重试。
 
 ## 网络与预算口径
 
@@ -20,8 +22,7 @@ Phase 0 使用本地 loopback 协议 fixture 模拟文本、视觉、ASR、生�
 
 ## 阻塞与未运行
 
-- Docker Desktop 仍卡在 `starting`。日志显示 `disk not found: no sd* disk in /sys/block with wwid ...`，WSL 只挂载系统盘，随后等待 WSL init control API。数据文件本身可读，真实根目录为 `F:\Docker`，VHDX 为 `F:\Docker\desktop-data\wsl\disk\docker_data.vhdx`。只读 `qemu-img` 检查提示 VHDX 元数据日志待回放；没有执行会修改 VHDX 的 repair/factory reset。因此 T2.1/T2.3 记录为 blocked，不能伪造 Compose 运行通过。
-- `pnpm db:migrate` 已注册为幂等迁移命令，但因 PostgreSQL 引擎不可用尚未运行。
+- Docker 原始故障是 VHDX metadata log 未回放，导致数据盘没有 attach；已先备份到 `F:\Docker\backup-pre-qemu`，再执行 `qemu-img check -r all`。Docker engine 现已恢复，runtime 结果已通过。
 - macOS 构建不能在 Windows 主机验收，需 macOS runner。
 - 正式 100–200 条内容安全语料和系统打印对话框属于后续阶段；现阶段只验收隐私、举报、屏蔽、运营审核和导出预览规则。
 

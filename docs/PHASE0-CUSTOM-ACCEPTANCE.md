@@ -16,15 +16,15 @@
 | T1.1 monorepo | `apps/mobile`, `apps/desktop`, `apps/api`, `apps/worker`, `packages/*` 已存在 | 已实现 | `pnpm install`; `pnpm typecheck` |
 | T1.2 工程规范 | Biome、Vitest、strict TypeScript 已运行；`pnpm lint` 已定义为格式与类型检查组合 | 已实现 | `pnpm lint` |
 | T1.3 配置层 | `.env.example`、provider 配置和 feature flags 已存在 | 部分完成 | mock provider 仍通过本地协议 fixture 验收，不接真实密钥 |
-| T2.1 本地设施 | `infra/compose.yaml` 有 Postgres、Redis、可选 MinIO、API/worker profiles | 部分完成 | Docker 引擎可用后运行 `pnpm check:infra`; `pnpm infra:up`; `/health` |
+| T2.1 本地设施 | `infra/compose.yaml` 有 Postgres、Redis、可选 MinIO、API/worker profiles；runtime checker 已通过 | 已通过 | `pnpm check:infra:runtime` |
 | T2.2 runbook | `infra` 脚本已有 up/down/check，缺少统一 Makefile/runbook 入口 | 待补 | 增加 `docs/PHASE0-RUNBOOK.md` 或 Makefile wrapper |
-| T2.3 日志/健康 | API `/health`、队列和脱敏日志已有 | 已实现基础版 | compose 启动后验证 API health、Redis/Postgres healthcheck 和 worker 日志 |
+| T2.3 日志/健康 | API `/health`、队列和脱敏日志已有；Postgres/Redis/API/worker health 与重启恢复已通过 | 已通过 | 保留 runtime artifact 作为证据 |
 | T3.1 provider adapter | 平台、BYOK、本地端点和 mock fixture 已存在；真实 GLM/DeepSeek/Luna 不应作为 Phase 0 必需 | 基础完成 | mock 三路切换、错误码、请求记录和离线回归 |
 | T3.2 路由/降级 | 服务端披露、超时、失败/不确定费用和本地降级已有 | 基础完成 | 为 mock provider 增加断网/超时/限流 fixtures |
 | T3.3 用量账本 | provider/model/tokens/cost/task/request ID 和人工核对已有 | 基础完成 | 运行 billing tests；真实账单自动对账移出 Phase 0 |
 | T3.4 生图/ASR | imageModel/visionModel、ASR 接口和 mock 路径已有 | 基础完成 | Phase 0 使用 mock；真实图像质量和供应商验收后置 |
 | T3.5 测试预算 | 当前生产式预算 80% 警告/100% 暂停已有 | 需定口径 | Phase 0 mock 测试不得因真实账单阻塞；用显式 test fixture 额度，不关闭生产安全规则 |
-| T4.1 schema/migrations | Drizzle adapter、`apps/api/src/migrations.ts` 和 `pnpm db:migrate` 已存在 | 基础完成 | Docker 可用后在空库运行 `pnpm db:migrate` 并记录结果 |
+| T4.1 schema/migrations | Drizzle adapter、`apps/api/src/migrations.ts` 和 `pnpm db:migrate` 已存在；隔离 Postgres 迁移已通过 | 已通过 | 迁移命令带启动重试，可重复执行 |
 | T4.2 auth stub | bearer、enrollment、pairing、recovery、owner isolation 已有 | 已实现基础版 | Phase 0 使用本地 token，不接短信/邮箱/第三方身份 |
 | T4.3 seed/reset/load | `pnpm seed:reset` 可重建受保护的本地 `data/server/vaults`，CSV ledger 已存在 | 基础完成 | 需要在发布前用一次独立临时目录验证 |
 | T4.4 社区/来信 fixtures | 社区、来信、举报、屏蔽、运营审核 fixtures 已有 | 已实现基础版 | 把现有 API/core/sync tests 登记到 ledger |
@@ -58,7 +58,7 @@ Phase 0 的 Provider 使用本地 mock 或本地兼容端点，网络调用使�
 
 ## 当前明确阻塞
 
-- Docker Desktop/WSL 引擎当前不可用，T2.1 不能报告通过；需要先定位 Docker 数据盘和 WSL 虚拟磁盘路径。
-- 当前仓库没有 `phase0-scaffold/`、`config/test-ledger.csv` 和统一 Phase 0 runbook，需要补齐或正式决定复用现有 `infra/` 路径。
+- Docker 数据盘曾因 VHDX metadata log 未回放而没有 attach；已在备份 `F:\Docker\backup-pre-qemu` 后回放日志，Docker engine 与 Compose runtime 已恢复。
+- 当前仓库不创建重复的 `phase0-scaffold/`；统一入口是现有 `infra/`、`config/test-ledger.csv` 和 Phase 0 runbook。
 - macOS unsigned 构建不能在 Windows 主机上验收，应记录 `blocked`，不能用 Windows smoke 替代。
 

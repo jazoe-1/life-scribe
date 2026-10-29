@@ -65,6 +65,8 @@ pnpm infra:up
 docker compose -f infra/compose.yaml ps
 ```
 
+The host ports are configurable with `POSTGRES_HOST_PORT` and `REDIS_HOST_PORT`. The runtime checker uses `15432` and `16379` so it can run beside an existing local PostgreSQL/Redis installation; containers still communicate through the internal service names and ports.
+
 Start the optional API/worker profile when runtime tests require it:
 
 ```powershell
