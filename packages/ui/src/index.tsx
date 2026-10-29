@@ -105,6 +105,20 @@ export const uiTokens = {
   motion: { contentReveal: 240, reduced: 120 },
 } as const;
 
+function accessibleText(children: React.ReactNode): string | undefined {
+  const text = React.Children.toArray(children)
+    .map((child) => {
+      if (typeof child === 'string' || typeof child === 'number') return String(child);
+      if (React.isValidElement<{ children?: React.ReactNode }>(child))
+        return accessibleText(child.props.children) ?? '';
+      return '';
+    })
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  return text || undefined;
+}
+
 export function Button({
   children,
   onPress,
@@ -130,7 +144,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? (typeof children === 'string' ? children : undefined)}
+      accessibilityLabel={accessibilityLabel ?? accessibleText(children)}
       accessibilityState={{ disabled: Boolean(disabled || busy) }}
       testID={testID}
       disabled={disabled || busy}
