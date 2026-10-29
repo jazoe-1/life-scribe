@@ -79,7 +79,7 @@ Samsung Galaxy Note9 已接入 Windows 并被识别为 MTP，Expo LAN 服务已�
 ### M1 必须补的真实验收
 
 - [ ] 移动端真实相机/录音权限、系统中断、后台切换、锁屏、临时素材/M4A 封装恢复；当前只完成浏览器合成麦克风和 Windows 强制退出恢复，不能替代真机。
-- [ ] Android APK、iOS IPA 原生编译和真机回归；现有 Hermes/JS bundle 构建通过不等于原生包和硬件验收。
+- [ ] Android APK, iOS IPA, native package install and full device regression: Expo Go SDK 56 smoke is documented, but standalone Android/iOS packages, signing, and native background behavior remain open.
 - [ ] 移动端锁屏/通知/系统唤醒，以及桌面关闭应用后的后台服务；当前 Web/桌面仅在应用打开时检查，手机策略仍是“解锁后可用”。
 - [x] Docker PostgreSQL/Redis/独立 worker 恢复；VHDX 修复后 Compose、健康检查、worker 重启恢复和迁移已通过。`echo`/`deliver` 独立任务语义仍由 worker 条目追踪。
 - [ ] 真实供应商调用、披露信息（名称/地区/保留/后续接收方）、成本、模型质量和失败降级；协议夹具不代表真实供应商质量。
