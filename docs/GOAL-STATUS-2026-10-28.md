@@ -10,6 +10,8 @@
 - `pnpm build:desktop`：Windows x64 NSIS 安装包生成成功。
 - `pnpm lint`、`pnpm check:infra`、`pnpm seed:reset` 通过；已补 `pnpm db:migrate` 幂等迁移命令。
 - Docker 数据盘已定位到 `F:\Docker\desktop-data\wsl\disk\docker_data.vhdx`。Docker Desktop 仍因 WSL data disk 未挂载而卡在 `starting`，Compose runtime 继续记录为 blocked。
+- 当前审计剩余 24 条未勾选项，按 10 类归并；worker 六队列代码已经存在，尚未完成的是 Docker/Redis runtime 验收和 `echo`/`deliver` 的独立任务语义。
+- Docker 日志进一步显示 `disk not found: no sd* disk in /sys/block with wwid ending by 48231246858a545c6763bd61`；只读 `qemu-img` 检查提示 VHDX 元数据日志待回放。未执行 `qemu-img check -r all`、factory reset 或删除/移动数据盘。
 - Phase 0 逐项依据见 [`PHASE0-CUSTOM-ACCEPTANCE.md`](./PHASE0-CUSTOM-ACCEPTANCE.md)、[`PHASE0-REPORT-2026-10-28.md`](./PHASE0-REPORT-2026-10-28.md) 和 [`PHASE0-RUNBOOK.md`](./PHASE0-RUNBOOK.md)。
 
 本轮已完成并已验证：

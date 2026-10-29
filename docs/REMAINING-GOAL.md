@@ -9,6 +9,12 @@
 
 本文件保留历史拆分；当前完成项、验证数字和仍未完成项以 [GOAL-STATUS-2026-10-28.md](./GOAL-STATUS-2026-10-28.md) 为准。BYOK/local 现已覆盖日页、看图、转写、双面小传、隐去分享和显影插画；社区与来信已有跨账户基础实现。
 
+## 2026-10-29 当前审计
+
+当前仍有 **24 条未勾选项**，可归并为 10 类：Docker/worker 真实运行、真机与原生包、后台通知、真实供应商与计费、正式账户体系、桌面/macOS 验收、社区/来信正式运营、成书兼容性、UI/无障碍终验、真实模型质量与安全集。
+
+本轮 Windows 模拟设备验收已经完成：桌面与 mobile-web E2E 72/72、单测 278/278、桌面存储 7/7、Smoke 和 Windows NSIS 构建均通过。可在本机继续完成的下一项是 Docker 恢复后的迁移/Compose/worker 重启验收；macOS、真机、真实供应商、正式账户和实体阅读器仍依赖外部环境。
+
 ## 2026-10-28 本轮进展
 
 - 已补齐 `PackagingProfile`、`PromptRun`、长期记忆、助手线程、封存页、通知排期、授权和书页统计等首版领域模型；其中讲法、提示词、记忆、授权、统计已有基础 UI。
@@ -66,7 +72,7 @@
 - [x] **补齐 v0.2 数据模型基础版**：包装、偏好、prompt、助手、记忆、封存、通知、统计、授权、委托、来信和社区实体已进入 core/Library；仍需完成账户级跨设备模型和真实服务持久化验收。
 - [x] **补齐服务端路由基础版**：opening、packaging、assistant、memory、prompt、sealed、notifications、stats、community/letters、data export/delete 已有路由；SSE、账户鉴权、真实发布和系统通知仍未完成。
 - [x] **完成 A/B/C AI 接入基础版**：平台代接、BYOK 客户端直连和本地端点已覆盖文字、看图、转写、画像、隐去分享和显影插画；仍需真实端点质量、安全黄金样例和跨模式生产验收。
-- [ ] **worker 拓扑与恢复**：按 PRD 增加 `chapter / portrait / echo / deidentify / moderation / deliver` 等队列（现有 worker 只有 `draft` 队列入口），并验证独立 Redis/BullMQ 进程重启、死信、重试和用户可见状态。
+- [ ] **worker 拓扑与恢复**：`chapter / portrait / echo / deidentify / moderation / deliver` 六个队列、BullMQ 重试/退避/stalled 参数和独立 worker 代码已存在；`echo`/`deliver` 当前没有对应 DraftTask 类型。仍需 Docker/Redis 可用后的进程重启、死信和用户可见状态验收。
 
 ### M1 必须补的真实验收
 
