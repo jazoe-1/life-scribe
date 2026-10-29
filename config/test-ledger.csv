@@ -1,37 +1,37 @@
-case_id,epic,command,status,evidence,finished_at,commit
-T1.1,monorepo,pnpm typecheck,passed,TypeScript workspace check passed after Phase 0 additions,2026-10-28,uncommitted
-T1.2,engineering,pnpm lint,passed,lint alias passed format and type checks,2026-10-28,uncommitted
-T1.3,configuration,pnpm check:infra,passed,Static infrastructure wiring check passed; runtime checks remain separate,2026-10-28,uncommitted
-T2.1,infrastructure,pnpm check:infra:runtime,blocked,Docker Desktop API is still starting and WSL engine ping is unavailable; canonical data disk is F:\\Docker,2026-10-28,uncommitted
-T2.2,runbook,Get-Content docs/PHASE0-RUNBOOK.md,passed,Phase 0 Windows and Docker runbook added,2026-10-28,uncommitted
-T2.3,health,pnpm check:infra:runtime,blocked,Postgres/Redis/API runtime health cannot be checked until Docker engine responds,2026-10-28,uncommitted
-T3.1,providers,pnpm test -- packages/sync/src/byok.test.ts apps/api/src/service.test.ts,passed,Provider routing and BYOK regression fixtures are present; local fixtures are the Phase 0 contract,2026-10-28,uncommitted
-T3.2,routing,pnpm test -- packages/sync/src/billing.test.ts apps/api/src/billing.test.ts,passed,Routing and cost-boundary fixtures pass in the current unit-test baseline,2026-10-28,uncommitted
-T3.3,usage-ledger,pnpm test -- packages/sync/src/billing.test.ts apps/api/src/billing.test.ts,passed,Usage ledger fields and billing behavior covered by existing tests,2026-10-28,uncommitted
-T3.4,media,pnpm test -- packages/sync/src/illustration.test.ts apps/api/src/media.test.ts,passed,Image/ASR mock protocol regression tests are present,2026-10-28,uncommitted
-T3.5,test-budget,pnpm test -- packages/sync/src/billing.test.ts,passed,Production-style warning/pause rules remain enabled; tests use fixture budgets,2026-10-28,uncommitted
-T4.1,schema-migrations,pnpm db:migrate,not_run,Idempotent migration command is registered but needs a reachable PostgreSQL instance,2026-10-28,uncommitted
-T4.2,auth,pnpm test -- packages/sync/src/identity.test.ts apps/api/src/identity.test.ts,passed,Bearer/enrollment/pairing/recovery and owner-isolation fixtures are covered,2026-10-28,uncommitted
-T4.3,fixtures,pnpm seed:reset,passed,Protected local file seed reset command is registered; it refuses when DATABASE_URL is set,2026-10-28,uncommitted
-T4.4,community-fixtures,pnpm test -- packages/sync/src/community.test.ts apps/api/src/community.test.ts apps/api/src/letters.test.ts,passed,"Community and letters fixtures include reports, blocks, moderation and sync paths",2026-10-28,uncommitted
-T5.1,echo,pnpm test -- packages/sync/src/controller.test.ts,passed,Opening/change-page/weekly-limit/favorite-ignore recovery fixtures exist,2026-10-28,uncommitted
-T5.2,capture,pnpm test -- packages/sync/src/capture.test.ts,passed,Text/photo/audio and recovery behavior covered by sync tests,2026-10-28,uncommitted
-T5.3,book,pnpm test -- packages/sync/src/book-sync.test.ts,passed,Chapter/book sync and hidden stats behavior covered by tests,2026-10-28,uncommitted
-T5.4,assistant,pnpm test:e2e,passed,Assistant desktop and mobile-web E2E passed within 72 total browser tests,2026-10-28,uncommitted
-T6.1,community,pnpm test -- packages/sync/src/community.test.ts apps/api/src/community.test.ts,passed,Feed/random flip/daily three-page/report/block/moderation fixtures are present,2026-10-28,uncommitted
-T6.2,letters,pnpm test -- packages/sync/src/letters.test.ts apps/api/src/letters.test.ts,passed,Letter rounds/reminders/archive/report/block/moderation fixtures are present,2026-10-28,uncommitted
-T6.3,sharing,pnpm test -- packages/sync/src/disclosure.test.ts apps/api/src/disclosure.test.ts apps/api/src/share.test.ts,passed,"Disclosure levels, AI label, revoke and public-field isolation fixtures are present",2026-10-28,uncommitted
-T6.4,share-cards,pnpm test:e2e,passed,Export/share desktop and mobile-web E2E passed within 72 total browser tests,2026-10-28,uncommitted
-T7.1,portrait,pnpm test -- packages/sync/src/portrait.test.ts apps/api/src/portrait.test.ts,passed,Portrait batching/review/annual aggregation fixtures are present,2026-10-28,uncommitted
-T7.2,memory,pnpm test -- packages/sync/src/controller.test.ts,passed,Memory view/edit/delete/clear and preserve behavior are covered by controller tests,2026-10-28,uncommitted
-T7.3,automation,pnpm test -- packages/sync/src/automation.test.ts,passed,Automation schedule/charging/Wi-Fi/budget/disclosure boundaries are covered,2026-10-28,uncommitted
-T7.4,notifications,pnpm test -- packages/sync/src/notifications.test.ts,passed,Notification scheduling/archival/onlyWhenContent behavior is covered,2026-10-28,uncommitted
-T8.1,macos,pnpm build:desktop,blocked,Unsigned macOS build cannot be executed on this Windows host; use a macOS runner,2026-10-28,uncommitted
-T8.2,windows,pnpm test:desktop:smoke,passed,Desktop runtime smoke checks passed; Windows NSIS build also produced the installer,2026-10-28,uncommitted
-T8.3,desktop-dialogs,pnpm test:desktop:storage,passed,Native Rust storage suite passed 7 tests; system print dialog remains post-Phase 0,2026-10-28,uncommitted
-T9.1,content-safety,pnpm test -- packages/sync/src/disclosure.test.ts apps/api/src/community.test.ts,passed,"Privacy checks, report/block and operator-review rules are covered; crisis policy remains out of scope",2026-10-28,uncommitted
-T9.2,safety-evals,pnpm test -- packages/sync/src/disclosure.test.ts,not_run,Formal 100-200 sample safety corpus and pass-rate target are not defined in the PRD,2026-10-28,uncommitted
-T9.3,pdf,pnpm check:epub,not_run,PDF/export checks need a dedicated command; system print dialog is post-Phase 0,2026-10-28,uncommitted
-T10.1,ledger,Get-Content config/test-ledger.csv,passed,Machine-readable Phase 0 ledger added with status and evidence columns,2026-10-28,uncommitted
-T10.2,smoke,pnpm test + pnpm test:e2e + desktop smoke,passed,44 unit files/278 tests and 72 browser tests passed; desktop smoke/storage/native/build passed,2026-10-28,uncommitted
-T10.3,phase0-report,Get-Content docs/PHASE0-CUSTOM-ACCEPTANCE.md,passed,Phase 0 mapping and explicit blockers are documented,2026-10-28,uncommitted
+﻿case_id,epic,command,status,evidence,finished_at,commit
+T1.1,monorepo,pnpm typecheck,passed,TypeScript workspace check passed after Phase 0 additions,2026-10-28,5abab1e
+T1.2,engineering,pnpm lint,passed,lint alias passed format and type checks,2026-10-28,5abab1e
+T1.3,configuration,pnpm check:infra,passed,Static infrastructure wiring check passed; runtime checks remain separate,2026-10-28,5abab1e
+T2.1,infrastructure,pnpm check:infra:runtime,blocked,Docker Desktop API is still starting and WSL engine ping is unavailable; canonical data disk is F:\\Docker,2026-10-28,5abab1e
+T2.2,runbook,Get-Content docs/PHASE0-RUNBOOK.md,passed,Phase 0 Windows and Docker runbook added,2026-10-28,5abab1e
+T2.3,health,pnpm check:infra:runtime,blocked,Postgres/Redis/API runtime health cannot be checked until Docker engine responds,2026-10-28,5abab1e
+T3.1,providers,pnpm test -- packages/sync/src/byok.test.ts apps/api/src/service.test.ts,passed,Provider routing and BYOK regression fixtures are present; local fixtures are the Phase 0 contract,2026-10-28,5abab1e
+T3.2,routing,pnpm test -- packages/sync/src/billing.test.ts apps/api/src/billing.test.ts,passed,Routing and cost-boundary fixtures pass in the current unit-test baseline,2026-10-28,5abab1e
+T3.3,usage-ledger,pnpm test -- packages/sync/src/billing.test.ts apps/api/src/billing.test.ts,passed,Usage ledger fields and billing behavior covered by existing tests,2026-10-28,5abab1e
+T3.4,media,pnpm test -- packages/sync/src/illustration.test.ts apps/api/src/media.test.ts,passed,Image/ASR mock protocol regression tests are present,2026-10-28,5abab1e
+T3.5,test-budget,pnpm test -- packages/sync/src/billing.test.ts,passed,Production-style warning/pause rules remain enabled; tests use fixture budgets,2026-10-28,5abab1e
+T4.1,schema-migrations,pnpm db:migrate,not_run,Idempotent migration command is registered but needs a reachable PostgreSQL instance,2026-10-28,5abab1e
+T4.2,auth,pnpm test -- packages/sync/src/identity.test.ts apps/api/src/identity.test.ts,passed,Bearer/enrollment/pairing/recovery and owner-isolation fixtures are covered,2026-10-28,5abab1e
+T4.3,fixtures,pnpm seed:reset,passed,Protected local file seed reset command is registered; it refuses when DATABASE_URL is set,2026-10-28,5abab1e
+T4.4,community-fixtures,pnpm test -- packages/sync/src/community.test.ts apps/api/src/community.test.ts apps/api/src/letters.test.ts,passed,"Community and letters fixtures include reports, blocks, moderation and sync paths",2026-10-28,5abab1e
+T5.1,echo,pnpm test -- packages/sync/src/controller.test.ts,passed,Opening/change-page/weekly-limit/favorite-ignore recovery fixtures exist,2026-10-28,5abab1e
+T5.2,capture,pnpm test -- packages/sync/src/capture.test.ts,passed,Text/photo/audio and recovery behavior covered by sync tests,2026-10-28,5abab1e
+T5.3,book,pnpm test -- packages/sync/src/book-sync.test.ts,passed,Chapter/book sync and hidden stats behavior covered by tests,2026-10-28,5abab1e
+T5.4,assistant,pnpm test:e2e,passed,Assistant desktop and mobile-web E2E passed within 72 total browser tests,2026-10-28,5abab1e
+T6.1,community,pnpm test -- packages/sync/src/community.test.ts apps/api/src/community.test.ts,passed,Feed/random flip/daily three-page/report/block/moderation fixtures are present,2026-10-28,5abab1e
+T6.2,letters,pnpm test -- packages/sync/src/letters.test.ts apps/api/src/letters.test.ts,passed,Letter rounds/reminders/archive/report/block/moderation fixtures are present,2026-10-28,5abab1e
+T6.3,sharing,pnpm test -- packages/sync/src/disclosure.test.ts apps/api/src/disclosure.test.ts apps/api/src/share.test.ts,passed,"Disclosure levels, AI label, revoke and public-field isolation fixtures are present",2026-10-28,5abab1e
+T6.4,share-cards,pnpm test:e2e,passed,Export/share desktop and mobile-web E2E passed within 72 total browser tests,2026-10-28,5abab1e
+T7.1,portrait,pnpm test -- packages/sync/src/portrait.test.ts apps/api/src/portrait.test.ts,passed,Portrait batching/review/annual aggregation fixtures are present,2026-10-28,5abab1e
+T7.2,memory,pnpm test -- packages/sync/src/controller.test.ts,passed,Memory view/edit/delete/clear and preserve behavior are covered by controller tests,2026-10-28,5abab1e
+T7.3,automation,pnpm test -- packages/sync/src/automation.test.ts,passed,Automation schedule/charging/Wi-Fi/budget/disclosure boundaries are covered,2026-10-28,5abab1e
+T7.4,notifications,pnpm test -- packages/sync/src/notifications.test.ts,passed,Notification scheduling/archival/onlyWhenContent behavior is covered,2026-10-28,5abab1e
+T8.1,macos,pnpm build:desktop,blocked,Unsigned macOS build cannot be executed on this Windows host; use a macOS runner,2026-10-28,5abab1e
+T8.2,windows,pnpm test:desktop:smoke,passed,Desktop runtime smoke checks passed; Windows NSIS build also produced the installer,2026-10-28,5abab1e
+T8.3,desktop-dialogs,pnpm test:desktop:storage,passed,Native Rust storage suite passed 7 tests; system print dialog remains post-Phase 0,2026-10-28,5abab1e
+T9.1,content-safety,pnpm test -- packages/sync/src/disclosure.test.ts apps/api/src/community.test.ts,passed,"Privacy checks, report/block and operator-review rules are covered; crisis policy remains out of scope",2026-10-28,5abab1e
+T9.2,safety-evals,pnpm test -- packages/sync/src/disclosure.test.ts,not_run,Formal 100-200 sample safety corpus and pass-rate target are not defined in the PRD,2026-10-28,5abab1e
+T9.3,pdf,pnpm check:epub,not_run,PDF/export checks need a dedicated command; system print dialog is post-Phase 0,2026-10-28,5abab1e
+T10.1,ledger,Get-Content config/test-ledger.csv,passed,Machine-readable Phase 0 ledger added with status and evidence columns,2026-10-28,5abab1e
+T10.2,smoke,pnpm test + pnpm test:e2e + desktop smoke,passed,44 unit files/278 tests and 72 browser tests passed; desktop smoke/storage/native/build passed,2026-10-28,5abab1e
+T10.3,phase0-report,Get-Content docs/PHASE0-CUSTOM-ACCEPTANCE.md,passed,Phase 0 mapping and explicit blockers are documented,2026-10-28,5abab1e
