@@ -719,6 +719,15 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                         minHeight: 460,
                         gap: 23,
                         borderLeftWidth: 5,
+                        ...(desktop
+                          ? ({
+                              shadowColor: '#1D1D1F',
+                              shadowOpacity: 0.06,
+                              shadowRadius: 24,
+                              shadowOffset: { width: 0, height: 12 },
+                              elevation: 2,
+                            } as object)
+                          : {}),
                       }}
                     >
                       <View
