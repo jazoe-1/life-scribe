@@ -11,9 +11,9 @@
 
 ## 2026-10-29 当前审计
 
-当前仍有 **24 条未勾选项**，可归并为 10 类：Docker/worker 真实运行、真机与原生包、后台通知、真实供应商与计费、正式账户体系、桌面/macOS 验收、社区/来信正式运营、成书兼容性、UI/无障碍终验、真实模型质量与安全集。
+当前仍有 **23 条未勾选项**，可归并为 10 类：worker 语义与恢复、真机与原生包、后台通知、真实供应商与计费、正式账户体系、桌面/macOS 验收、社区/来信正式运营、成书兼容性、UI/无障碍终验、真实模型质量与安全集。
 
-本轮 Windows 模拟设备验收已经完成：桌面与 mobile-web E2E 72/72、单测 278/278、桌面存储 7/7、Smoke 和 Windows NSIS 构建均通过。可在本机继续完成的下一项是 Docker 恢复后的迁移/Compose/worker 重启验收；macOS、真机、真实供应商、正式账户和实体阅读器仍依赖外部环境。
+本轮 Windows 模拟设备验收已经完成：桌面与 mobile-web E2E 72/72、单测 278/278、桌面存储 7/7、Smoke 和 Windows NSIS 构建均通过；Docker 迁移、Compose、worker 重启恢复也已通过。下一项是 Samsung 真机采集和 Android 原生链路；macOS、真实供应商、正式账户和实体阅读器仍依赖外部环境。
 
 Samsung Galaxy Note9 已接入 Windows 并被识别为 MTP，Expo LAN 服务已启动；开启 USB 调试并接受 RSA 后即可继续真机相机/录音/恢复验收。当前 ADB 设备列表为空，不能把这一步记为真机通过。
 
@@ -81,7 +81,7 @@ Samsung Galaxy Note9 已接入 Windows 并被识别为 MTP，Expo LAN 服务已�
 - [ ] 移动端真实相机/录音权限、系统中断、后台切换、锁屏、临时素材/M4A 封装恢复；当前只完成浏览器合成麦克风和 Windows 强制退出恢复，不能替代真机。
 - [ ] Android APK、iOS IPA 原生编译和真机回归；现有 Hermes/JS bundle 构建通过不等于原生包和硬件验收。
 - [ ] 移动端锁屏/通知/系统唤醒，以及桌面关闭应用后的后台服务；当前 Web/桌面仅在应用打开时检查，手机策略仍是“解锁后可用”。
-- [ ] Docker PostgreSQL/Redis/独立 worker 恢复；当前 Docker Desktop 引擎返回 HTTP 500，尚不能报告容器验收通过。
+- [x] Docker PostgreSQL/Redis/独立 worker 恢复；VHDX 修复后 Compose、健康检查、worker 重启恢复和迁移已通过。`echo`/`deliver` 独立任务语义仍由 worker 条目追踪。
 - [ ] 真实供应商调用、披露信息（名称/地区/保留/后续接收方）、成本、模型质量和失败降级；协议夹具不代表真实供应商质量。
 
 ## P1：M2 完整化与 UI 规范落地
