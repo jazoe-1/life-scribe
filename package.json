@@ -17,6 +17,7 @@
     "build:desktop:debug": "node scripts/desktop.mjs build:debug",
     "test:desktop:storage": "node scripts/desktop.mjs test",
     "test:desktop:smoke": "node scripts/desktop-smoke.mjs",
+    "test:desktop:install": "node scripts/desktop-install-check.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "pnpm format:check && pnpm typecheck",
     "test": "vitest run",

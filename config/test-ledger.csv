@@ -39,3 +39,4 @@ M1.1,samsung-connection,adb devices -l,blocked,Galaxy Note9 is visible as MTP bu
 M1.2,expo-lan,Invoke-WebRequest http://192.168.1.105:8081,passed,Expo LAN development server responds locally and is ready for Expo Go,2026-10-28,d322e36
 M1.3,physical-capture,Expo Go camera and recording checklist,blocked,Requires phone-side USB debugging or Expo Go launch and manual camera/microphone actions,2026-10-28,d322e36
 M1.4,android-build,pnpm --filter @life/mobile android,blocked,Android SDK and JDK build chain are not installed; Android Studio download stalled,2026-10-28,d322e36
+T8.4,windows-install,pnpm test:desktop:install,passed,Current-user NSIS install registered and launched life-scribe://open; silent uninstall removed registry and files,2026-10-29,uncommitted

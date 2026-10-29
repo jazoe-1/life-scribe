@@ -103,6 +103,12 @@ Build the Windows desktop artifact after smoke checks:
 pnpm build:desktop
 ```
 
+Verify the current-user installer, `life-scribe://open` registration/launch, and uninstall cleanup:
+
+```powershell
+pnpm test:desktop:install
+```
+
 If the Tauri toolchain is unavailable, record `blocked` or `not_run` in `config/test-ledger.csv`; do not claim a Windows package was produced. macOS build evidence must come from a macOS runner and cannot be substituted by Windows output.
 
 ## 5. Unit, API and browser checks
