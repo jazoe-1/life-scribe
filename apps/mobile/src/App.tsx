@@ -82,6 +82,7 @@ import {
   resolvePalette,
   serif,
   ThemeContext,
+  uiTokens,
   usePalette,
 } from '@life/ui';
 import { GenerateDialog } from './components/GenerateDialog';
@@ -1855,6 +1856,11 @@ function MeHome({
                   accessibilityRole="button"
                   accessibilityLabel={`编辑记忆 ${item.key}`}
                   onPress={() => beginEditMemory(item.id, item.key, item.value)}
+                  style={{
+                    minHeight: uiTokens.touchTarget,
+                    minWidth: uiTokens.touchTarget,
+                    justifyContent: 'center',
+                  }}
                 >
                   <Text style={{ color: c.blue, fontSize: 12 }}>编辑</Text>
                 </Pressable>
@@ -1862,6 +1868,11 @@ function MeHome({
                   accessibilityRole="button"
                   accessibilityLabel={`删除记忆 ${item.key}`}
                   onPress={() => void controller.deleteMemory(item.id)}
+                  style={{
+                    minHeight: uiTokens.touchTarget,
+                    minWidth: uiTokens.touchTarget,
+                    justifyContent: 'center',
+                  }}
                 >
                   <Text style={{ color: c.red, fontSize: 12 }}>删除</Text>
                 </Pressable>
