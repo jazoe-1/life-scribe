@@ -114,7 +114,7 @@ function accessibleText(children: React.ReactNode): string | undefined {
       return '';
     })
     .filter(Boolean)
-    .join(' ')
+    .join('')
     .trim();
   return text || undefined;
 }
