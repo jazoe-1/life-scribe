@@ -266,7 +266,14 @@ export function Dialog({
   const reducedMotion = useReducedMotion();
   return (
     <Modal transparent animationType={reducedMotion ? 'none' : 'fade'} visible onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <View
+        style={[
+          styles.overlay,
+          Platform.OS === 'web'
+            ? ({ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' } as any)
+            : undefined,
+        ]}
+      >
         <View
           style={{
             width: '100%',
@@ -277,6 +284,9 @@ export function Dialog({
             borderWidth: 1,
             borderColor: c.line,
             overflow: 'hidden',
+            ...(Platform.OS === 'web'
+              ? ({ boxShadow: '0 20px 50px rgba(0,0,0,.18)' } as any)
+              : { elevation: 12 }),
           }}
           accessibilityViewIsModal
         >
@@ -346,7 +356,7 @@ export function Pill({ children }: { children: string }) {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: '#18251c77',
+    backgroundColor: 'rgba(28,28,30,.34)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
