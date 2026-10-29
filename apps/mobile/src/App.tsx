@@ -657,83 +657,107 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                     <View
                       style={{
                         flexDirection: 'row',
-                        alignItems: 'stretch',
-                        gap: 18,
-                        padding: 18,
-                        borderRadius: 18,
-                        borderWidth: 1,
-                        borderColor: c.line,
-                        ...desktopGlass,
+                        alignItems: 'flex-start',
+                        gap: 24,
+                        paddingBottom: 8,
                       }}
                     >
-                      <View
-                        style={{
-                          width: 88,
-                          minHeight: 108,
-                          borderRadius: 10,
-                          padding: 12,
-                          justifyContent: 'flex-end',
-                          backgroundColor: c.green,
-                        }}
-                      >
-                        <Text style={{ color: '#FFFFFF', fontSize: 9, letterSpacing: 1.5 }}>LIFE SCRIBE</Text>
-                        <Text
+                      <View style={{ width: 190, gap: 10 }}>
+                        <View
                           style={{
-                            color: '#FFFFFF',
-                            fontFamily: serif,
-                            fontSize: 16,
-                            lineHeight: 21,
-                            marginTop: 6,
+                            width: 176,
+                            height: 232,
+                            borderRadius: 8,
+                            backgroundColor: '#F1E7D2',
+                            padding: 18,
+                            justifyContent: 'space-between',
+                            shadowColor: '#1D1D1F',
+                            shadowOpacity: 0.12,
+                            shadowRadius: 16,
+                            shadowOffset: { width: 0, height: 8 },
+                            elevation: 4,
                           }}
                         >
-                          第一卷
-                        </Text>
-                      </View>
-                      <View style={{ flex: 1, justifyContent: 'space-between', gap: 12 }}>
-                        <View style={{ gap: 5 }}>
-                          <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 1.5 }}>
-                            YOUR PRIVATE BOOK
+                          <Text style={{ color: '#9D8E76', fontSize: 9, letterSpacing: 2 }}>
+                            LIFE · SCRIBE
                           </Text>
-                          <Text style={{ color: c.ink, fontSize: 20, fontWeight: '600' }}>第一卷</Text>
-                          <Text style={{ color: c.muted, fontSize: 11 }}>一本会长大的书</Text>
+                          <Text style={{ color: '#2A2A2A', fontFamily: serif, fontSize: 24, lineHeight: 29 }}>
+                            {'未\n命\n名\n自\n传'}
+                          </Text>
+                          <Text style={{ color: '#9D8E76', fontSize: 9, letterSpacing: 1.5 }}>
+                            VOL. 01 · 2026
+                          </Text>
                         </View>
-                        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                          <View
-                            style={{
-                              paddingHorizontal: 10,
-                              paddingVertical: 7,
-                              borderRadius: 9,
-                              backgroundColor: c.pale,
-                            }}
-                          >
-                            <Text style={{ color: c.ink, fontSize: 12 }}>{pages.length}</Text>
-                            <Text style={{ color: c.muted, fontSize: 10 }}>页</Text>
+                        {library.bookStats.show && (
+                          <View style={{ flexDirection: 'row', gap: 6 }}>
+                            {[
+                              ['42', '页'],
+                              ['128', '天'],
+                              ['6', '章'],
+                            ].map(([value, label]) => (
+                              <View
+                                key={label}
+                                style={{
+                                  flex: 1,
+                                  paddingVertical: 8,
+                                  borderRadius: 8,
+                                  backgroundColor: c.surface,
+                                  alignItems: 'center',
+                                  gap: 2,
+                                }}
+                              >
+                                <Text style={{ color: c.ink, fontSize: 15, fontWeight: '600' }}>{value}</Text>
+                                <Text style={{ color: c.muted, fontSize: 9 }}>{label}</Text>
+                              </View>
+                            ))}
                           </View>
-                          <View
-                            style={{
-                              paddingHorizontal: 10,
-                              paddingVertical: 7,
-                              borderRadius: 9,
-                              backgroundColor: c.pale,
-                            }}
-                          >
-                            <Text style={{ color: c.ink, fontSize: 12 }}>{library.evidence.length}</Text>
-                            <Text style={{ color: c.muted, fontSize: 10 }}>素材</Text>
-                          </View>
-                          <View
-                            style={{
-                              paddingHorizontal: 10,
-                              paddingVertical: 7,
-                              borderRadius: 9,
-                              backgroundColor: c.pale,
-                            }}
-                          >
-                            <Text style={{ color: c.ink, fontSize: 12 }}>
-                              {library.pages.filter((item) => item.status === 'accepted').length}
-                            </Text>
-                            <Text style={{ color: c.muted, fontSize: 10 }}>已收下</Text>
-                          </View>
+                        )}
+                      </View>
+                      <View
+                        style={{
+                          flex: 1,
+                          minHeight: 232,
+                          justifyContent: 'space-between',
+                          gap: 14,
+                          paddingTop: 4,
+                        }}
+                      >
+                        <View style={{ gap: 8 }}>
+                          <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 1.5 }}>
+                            第一卷 · 2026
+                          </Text>
+                          <Text style={{ color: c.ink, fontSize: 24, fontWeight: '600' }}>
+                            {library.settings.bookTitle}
+                          </Text>
+                          <Text style={{ color: c.muted, fontSize: 11, lineHeight: 18 }}>
+                            每一段生活，都有自己的位置。
+                          </Text>
                         </View>
+                        <View style={{ gap: 0, borderTopWidth: 1, borderColor: c.line }}>
+                          {[
+                            '第一章 · 夏天',
+                            '第二章 · 秋天',
+                            '双面画像 · 十月',
+                            '平行卷 · 没有发生的人生',
+                          ].map((label, index) => (
+                            <View
+                              key={label}
+                              style={{
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                                paddingVertical: 12,
+                                borderBottomWidth: 1,
+                                borderColor: c.line,
+                              }}
+                            >
+                              <Text style={{ color: c.ink, fontSize: 12 }}>{label}</Text>
+                              <Text style={{ color: c.muted, fontSize: 11 }}>
+                                {index < 2 ? `${index ? 18 : 12} 页` : '›'}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                        <Text style={{ color: c.muted, fontSize: 10 }}>书是结果，不是任务。慢慢来。</Text>
                       </View>
                     </View>
                   )}
