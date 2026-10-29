@@ -10,7 +10,7 @@
 - `pnpm build:desktop`：Windows x64 NSIS 安装包生成成功。
 - `pnpm lint`、`pnpm check:infra`、`pnpm seed:reset` 通过；已补 `pnpm db:migrate` 幂等迁移命令。
 - Docker 数据盘已定位到 `F:\Docker\desktop-data\wsl\disk\docker_data.vhdx`。VHDX metadata log 已在备份后回放，Docker engine 已恢复，Compose runtime、健康检查和 API/worker 重启恢复均通过。
-- 当前审计剩余 23 条未勾选项，按 10 类归并；Docker/Redis runtime、迁移和 worker 重启恢复已通过，剩余的是 `echo`/`deliver` 独立任务语义及其他外部验收。
+- 当前审计剩余 22 条未勾选项，按 10 类归并；Docker/Redis runtime、迁移、worker 重启恢复和录音时间戳协议链路已通过，剩余的是 `echo`/`deliver` 独立任务语义及其他外部验收。
 - Docker 日志曾显示 `disk not found: no sd* disk in /sys/block with wwid ending by 48231246858a545c6763bd61`；根因是 VHDX 元数据日志未回放。已保留 `F:\Docker\backup-pre-qemu` 备份，未执行 factory reset 或删除/移动数据盘。
 - Phase 0 逐项依据见 [`PHASE0-CUSTOM-ACCEPTANCE.md`](./PHASE0-CUSTOM-ACCEPTANCE.md)、[`PHASE0-REPORT-2026-10-28.md`](./PHASE0-REPORT-2026-10-28.md) 和 [`PHASE0-RUNBOOK.md`](./PHASE0-RUNBOOK.md)。
 - Samsung Galaxy Note9 已被 Windows 识别为 MTP/USB 设备，Expo LAN 服务已在 `192.168.1.105:8081` 启动；由于手机尚未开启 USB 调试，真机 ADB/Expo Go 采集仍记录为 blocked，步骤见 [`SAMSUNG-REAL-DEVICE-TEST.md`](./SAMSUNG-REAL-DEVICE-TEST.md)。
