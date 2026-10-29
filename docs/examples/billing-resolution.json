@@ -1,0 +1,11 @@
+{
+  "owner": "0000000000000000000000000000000000000000000000000000000000000000",
+  "jobId": "replace-with-job-id",
+  "resolution": {
+    "id": "replace-with-stable-confirmation-id",
+    "expectedRevision": 1,
+    "costMicros": 0,
+    "reference": "replace-with-invoice-reference",
+    "note": "填写实际核对依据；金额为整个任务的核定总额，不是追加金额。"
+  }
+}

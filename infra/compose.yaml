@@ -1,0 +1,91 @@
+name: life-scribe
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: life_scribe
+      POSTGRES_USER: life
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-life_dev_only}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U life -d life_scribe"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redis_data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  api:
+    profiles: ["app"]
+    build: { context: .., dockerfile: infra/Dockerfile }
+    environment: &app_environment
+      HOST: 0.0.0.0
+      DATA_DIRECTORY: /data
+      DATABASE_URL: postgresql://life:${POSTGRES_PASSWORD:-life_dev_only}@postgres:5432/life_scribe
+      REDIS_URL: redis://redis:6379
+      SERVER_DATA_KEY: ${SERVER_DATA_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_INPUT_PRICE_MICROS: ${AI_INPUT_PRICE_MICROS:-1}
+      AI_OUTPUT_PRICE_MICROS: ${AI_OUTPUT_PRICE_MICROS:-5}
+      AI_VISION_MODEL: ${AI_VISION_MODEL:-}
+      AI_VISION_INPUT_PRICE_MICROS: ${AI_VISION_INPUT_PRICE_MICROS:-1}
+      AI_VISION_OUTPUT_PRICE_MICROS: ${AI_VISION_OUTPUT_PRICE_MICROS:-5}
+      AI_VISION_INPUT_TOKEN_CEILING: ${AI_VISION_INPUT_TOKEN_CEILING:-32000}
+      AI_ASR_MODEL: ${AI_ASR_MODEL:-}
+      AI_ASR_BASE_URL: ${AI_ASR_BASE_URL:-}
+      AI_ASR_API_KEY: ${AI_ASR_API_KEY:-}
+      AI_ASR_PRICE_MICROS_PER_MINUTE: ${AI_ASR_PRICE_MICROS_PER_MINUTE:-}
+      STORAGE_PROVIDER_NAME: ${STORAGE_PROVIDER_NAME:-}
+      STORAGE_PROVIDER_REGION: ${STORAGE_PROVIDER_REGION:-}
+      STORAGE_PROVIDER_RETENTION: ${STORAGE_PROVIDER_RETENTION:-}
+      STORAGE_PROVIDER_BACKUPS: ${STORAGE_PROVIDER_BACKUPS:-}
+      STORAGE_PROVIDER_PRIVACY_URL: ${STORAGE_PROVIDER_PRIVACY_URL:-}
+      S3_ENDPOINT: ${S3_INTERNAL_ENDPOINT:-${S3_ENDPOINT:-}}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      S3_CREATE_BUCKET: ${S3_CREATE_BUCKET:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
+    ports: ["127.0.0.1:4000:4000"]
+    volumes: ["media_data:/data"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+  worker:
+    profiles: ["app"]
+    build: { context: .., dockerfile: infra/Dockerfile }
+    command: ["pnpm", "--filter", "@life/worker", "start"]
+    environment: *app_environment
+    volumes: ["media_data:/data"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+  minio:
+    profiles: ["s3"]
+    image: life-scribe-minio:compat
+    build: { context: .., dockerfile: infra/minio.Dockerfile }
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-life_scribe_dev}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-life_scribe_dev_only}
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: ["minio_data:/data"]
+volumes:
+  postgres_data:
+  redis_data:
+  media_data:
+  minio_data:

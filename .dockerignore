@@ -1,0 +1,12 @@
+.git
+.references
+.work
+node_modules
+**/node_modules
+**/.expo
+**/dist
+.env
+.env.*
+data
+test-results
+playwright-report

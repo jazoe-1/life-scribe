@@ -1,0 +1,29 @@
+{
+  "name": "@life/platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "react-native": "./src/index.native.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.12.4",
+    "@life/media": "workspace:*",
+    "@life/core": "workspace:*",
+    "@noble/ciphers": "^2.4.0",
+    "@scure/base": "^2.0.0",
+    "expo-crypto": "~56.0.5",
+    "expo-document-picker": "~56.0.4",
+    "expo-file-system": "~56.0.11",
+    "expo-print": "~56.0.4",
+    "expo-secure-store": "~56.0.4",
+    "expo-sharing": "~56.0.27",
+    "expo-sqlite": "~56.0.6"
+  }
+}

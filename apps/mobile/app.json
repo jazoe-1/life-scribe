@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "生平",
+    "slug": "life-scribe",
+    "version": "0.1.0",
+    "scheme": "life-scribe",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.lifescribe.privatebook"
+    },
+    "android": {
+      "package": "app.lifescribe.privatebook"
+    },
+    "web": {
+      "name": "生平 · 一本会长大的书",
+      "bundler": "metro",
+      "output": "single",
+      "backgroundColor": "#f6f3ec"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "选择你想收进私书的照片。",
+          "cameraPermission": "为你的私书记下这一刻。",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "把此刻的话留给以后的自己。"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "为你的私书记下这一刻。",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-background-task",
+      "expo-notifications"
+    ]
+  }
+}

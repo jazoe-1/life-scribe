@@ -1,0 +1,31 @@
+[package]
+name = "life-scribe-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+description = "Life Scribe private book desktop application"
+publish = false
+
+[lib]
+name = "life_scribe_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+tauri-plugin-notification = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+aes-gcm = "0.10"
+base64 = "0.22"
+rusqlite = { version = "0.41", features = ["bundled"] }
+keyring = { version = "4.2", default-features = false, features = ["v1"] }
+zeroize = "1"
+tempfile = "3"
+

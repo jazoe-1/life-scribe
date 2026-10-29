@@ -1,0 +1,51 @@
+{
+  "name": "life-scribe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.23.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @life/mobile web",
+    "dev:api": "pnpm --filter @life/api dev",
+    "billing:admin": "pnpm --filter @life/api billing:admin",
+    "dev:worker": "pnpm --filter @life/worker dev",
+    "dev:desktop": "node scripts/desktop.mjs dev",
+    "build:desktop": "node scripts/desktop.mjs build",
+    "build:desktop:debug": "node scripts/desktop.mjs build:debug",
+    "test:desktop:storage": "node scripts/desktop.mjs test",
+    "test:desktop:smoke": "node scripts/desktop-smoke.mjs",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm format:check && pnpm typecheck",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:serve": "node scripts/serve-web.mjs",
+    "test:api": "pnpm --filter @life/api test:e2e-server",
+    "preview": "node scripts/serve-web.mjs --skip-build",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "build:web": "pnpm --filter @life/mobile build:web",
+    "check:native": "node scripts/native-check.mjs",
+    "check:infra": "node scripts/infra-check.mjs",
+    "check:infra:runtime": "node scripts/infra-runtime-check.mjs",
+    "infra:up": "docker compose -f infra/compose.yaml up -d",
+    "infra:down": "docker compose -f infra/compose.yaml down",
+    "db:migrate": "pnpm --filter @life/api db:migrate",
+    "seed:reset": "node scripts/seed-reset.mjs",
+    "check:epub": "node scripts/epub-check.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.3",
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^22.18.0",
+    "@types/pngjs": "^6.0.5",
+    "fake-indexeddb": "^6.2.4",
+    "fflate": "^0.8.3",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "typescript": "~5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
