@@ -42,6 +42,15 @@ export function RecordingDialog({
   });
   const state = useAudioRecorderState(recorder);
   if (state.isRecording) duration.current = state.durationMillis;
+  function recorderIsRecording(): boolean {
+    try {
+      return recorder.isRecording;
+    } catch {
+      // expo-audio can release its shared recorder object while React is
+      // unmounting the dialog. Treat a released object as already stopped.
+      return false;
+    }
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const inFlight = useRef(false);
@@ -56,7 +65,7 @@ export function RecordingDialog({
   useEffect(() => {
     mounted.current = true;
     const subscription = AppState.addEventListener('change', (value) => {
-      if (value === 'active' || !recorder.isRecording || discarding.current) return;
+      if (value === 'active' || !recorderIsRecording() || discarding.current) return;
       interrupted.current = true;
       const elapsed = Math.max(1, Math.round(recorder.getStatus().durationMillis));
       duration.current = elapsed;
@@ -72,7 +81,7 @@ export function RecordingDialog({
     return () => {
       mounted.current = false;
       subscription.remove();
-      if (session.current && !discarding.current && recorder.isRecording) {
+      if (session.current && !discarding.current && recorderIsRecording()) {
         interrupted.current = true;
         void controller
           .finishCapture(session.current, Math.max(1, Math.round(duration.current)), true)
@@ -142,7 +151,7 @@ export function RecordingDialog({
       let recording = pending;
       if (!recording) {
         const durationMs = Math.max(1, Math.round(recorder.getStatus().durationMillis));
-        if (recorder.isRecording) await recorder.stop();
+        if (recorderIsRecording()) await recorder.stop();
         if (!recorder.uri) throw new Error('NO_RECORDING');
         recording = { uri: recorder.uri, durationMs };
         setPending(recording);
@@ -176,7 +185,7 @@ export function RecordingDialog({
     setBusy(true);
     discarding.current = true;
     try {
-      if (recorder.isRecording) await recorder.stop();
+      if (recorderIsRecording()) await recorder.stop();
       await staging.current?.catch(() => {});
       if (session.current) await controller.discardCapture(session.current);
       const uri = pending?.uri ?? recorder.uri;

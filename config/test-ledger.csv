@@ -37,7 +37,11 @@ T10.2,smoke,pnpm test + pnpm test:e2e + desktop smoke,passed,44 unit files/279 t
 T10.3,phase0-report,Get-Content docs/PHASE0-CUSTOM-ACCEPTANCE.md,passed,Phase 0 mapping and explicit blockers are documented,2026-10-28,5abab1e
 M1.1,samsung-connection,adb devices -l,passed,Galaxy Note9 USB debugging/RSA authorized; adb reports SM-N960U1 Android 10 as device,2026-10-29,working-tree
 M1.2,expo-lan,Invoke-WebRequest http://192.168.1.105:8081,passed,Expo LAN development server responds locally and is ready for Expo Go,2026-10-28,d322e36
-M1.3,physical-capture,Expo Go camera and recording checklist,blocked,Requires phone-side USB debugging or Expo Go launch and manual camera/microphone actions,2026-10-28,d322e36
+M1.3,physical-capture,Expo Go camera and recording checklist,passed,Physical Note9 camera permission/preview/photo save and short microphone recording/save passed after guarding Expo Go notifications and released AudioRecorder cleanup; lock-screen/background and standalone APK remain separate,2026-10-29,working-tree
 M1.4,android-build,pnpm --filter @life/mobile android,blocked,Android SDK and JDK build chain are not installed; Android Studio download stalled,2026-10-28,d322e36
 M1.5,real-device-mobile-web,Samsung Internet via adb reverse + LAN mobile-web,passed,On physical Galaxy Note9 completed text capture, save to Book, Book view and reload persistence; Expo Go/native camera/audio remain separate blockers,2026-10-29,working-tree
 T8.4,windows-install,pnpm test:desktop:install,passed,Current-user NSIS install registered and launched life-scribe://open; silent uninstall removed registry and files,2026-10-29,660cf53
+
+M1.6,expo-go-launch,Expo Go SDK 56.0.4 + exp://192.168.1.105:8081,passed,Official SDK 56 Expo Go APK installed; after guarding expo-notifications for Expo Go the native app loaded on Note9,2026-10-29,working-tree
+M1.7,native-camera,Expo Go camera permission preview capture save,passed,Physical Note9 camera permission prompt, live preview, capture and local photo save completed,2026-10-29,working-tree
+M1.8,native-audio,Expo Go microphone permission recording save,passed,Physical Note9 microphone permission, short recording, stop, local audio save, and Book audio card completed; long-run/lock-screen behavior remains separate,2026-10-29,working-tree

@@ -51,3 +51,9 @@ USB debugging and RSA authorization are complete. `adb devices -l` reports `SM-N
 Verified on the physical phone: open capture, enter text, save to Book, open Book, and reload with the record still present. Evidence: `.work/note9-unicode-real-data.json`, `.work/note9-real-reopen.json`, `.work/note9-real-reopen.png`.
 
 Expo Go is not installed and there is no standalone APK yet, so native camera, audio, background/lock-screen notifications, and permission-dialog checks remain open.
+
+## Expo Go SDK 56.0.4 native smoke
+
+The official `Expo-Go-56.0.4.apk` was installed on the Note9. The first launch exposed an Expo Go incompatibility: importing `expo-notifications` threw the SDK 53+ remote-notification error. The app now lazy-loads that module and skips it in Expo Go; native development builds keep the notification path.
+
+After the guard, Expo Go loaded the app. Camera permission, live preview, capture, and local photo save completed. Microphone permission, a short recording, stop, local audio save, and the Book audio card all completed. A longer first run exposed a released `AudioRecorder` during React cleanup; the recorder now treats a released object as already stopped, and the short save passes. Lock-screen/background behavior and standalone APK validation remain open.

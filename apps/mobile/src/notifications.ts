@@ -1,6 +1,26 @@
-import * as Notifications from 'expo-notifications';
+import { isRunningInExpoGo } from 'expo';
 import { Platform } from 'react-native';
 import type { LocalNotification } from '@life/sync';
+
+type NotificationsModule = typeof import('expo-notifications');
+let notificationsModule: NotificationsModule | null | undefined;
+
+/**
+ * Expo Go SDK 53+ deliberately removes Android remote-notification support and
+ * throws as soon as expo-notifications tries to register a push token. Keep the
+ * import lazy so the rest of the native app can still be smoke-tested in Expo
+ * Go; standalone/development builds retain the full notification path.
+ */
+function getNotifications(): NotificationsModule | null {
+  if (Platform.OS === 'web' || isRunningInExpoGo()) return null;
+  if (notificationsModule !== undefined) return notificationsModule;
+  try {
+    notificationsModule = require('expo-notifications') as NotificationsModule;
+  } catch {
+    notificationsModule = null;
+  }
+  return notificationsModule;
+}
 
 /** Deliver local notifications only after the user has already granted access.
  * The settings UI is responsible for requesting permission on an explicit
@@ -9,7 +29,8 @@ export async function deliverNativeNotifications(
   plan: LocalNotification[],
   options: { soundAndVibration?: boolean } = {},
 ): Promise<void> {
-  if (Platform.OS === 'web' || plan.length === 0) return;
+  const Notifications = getNotifications();
+  if (!Notifications || plan.length === 0) return;
   const permission = await Notifications.getPermissionsAsync();
   if (!permission.granted) return;
   const soundAndVibration = options.soundAndVibration === true;
@@ -34,7 +55,8 @@ export async function deliverNativeNotifications(
 }
 
 export async function requestNativeNotificationPermission(): Promise<boolean> {
-  if (Platform.OS === 'web') return false;
+  const Notifications = getNotifications();
+  if (!Notifications) return false;
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   const next = await Notifications.requestPermissionsAsync();
