@@ -192,6 +192,14 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
       : library.settings.theme;
   const { width } = useWindowDimensions();
   const desktop = width >= 950;
+  const desktopGlass = desktop
+    ? ({
+        backgroundColor: 'rgba(255,255,255,0.76)',
+        ...(Platform.OS === 'web'
+          ? ({ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' } as object)
+          : {}),
+      } as any)
+    : undefined;
   const [tab, setTab] = useState<Tab>(library.settings.lastTab);
   const selectTab = (next: Tab) => {
     setTab(next);
@@ -320,6 +328,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
     caption: '一句话处理，不做陪伴',
   };
   const allNavigation = [...navigation, assistantNavigation, ...legacyNavigation];
+  const immersiveEcho = !desktop && Platform.OS !== 'web' && tab === 'echo';
   const quickAction = (Icon: typeof Camera, label: string, onPress: () => void) => (
     <Pressable
       key={label}
@@ -349,14 +358,15 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
         <View
           style={{
             width: 224,
-            backgroundColor: c.sidebar,
+            ...desktopGlass,
             borderRightWidth: 1,
             borderColor: c.line,
-            padding: 26,
+            paddingHorizontal: 22,
+            paddingVertical: 24,
           }}
         >
           <View
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 56 }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, marginBottom: 38 }}
           >
             <Sprout color={c.green} size={29} />
             <View>
@@ -364,7 +374,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
               <Text style={{ color: c.muted, fontSize: 8, letterSpacing: 3, marginTop: 3 }}>LIFE SCRIBE</Text>
             </View>
           </View>
-          <View style={{ gap: 11 }}>
+          <View style={{ gap: 7 }}>
             {navigation.map(({ id, label, Icon, caption }) => (
               <Pressable
                 key={id}
@@ -372,10 +382,12 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                 accessibilityLabel={label}
                 onPress={() => selectTab(id)}
                 style={{
-                  padding: 13,
-                  paddingVertical: 15,
-                  borderRadius: 9,
-                  backgroundColor: tab === id ? c.surface : 'transparent',
+                  paddingHorizontal: 13,
+                  paddingVertical: 12,
+                  borderRadius: 12,
+                  backgroundColor: tab === id ? 'rgba(255,255,255,0.92)' : 'transparent',
+                  borderWidth: tab === id ? 1 : 0,
+                  borderColor: tab === id ? c.line : 'transparent',
                   gap: 7,
                 }}
               >
@@ -402,13 +414,13 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
             accessibilityLabel="助手"
             onPress={() => selectTab('assistant')}
             style={{
-              marginTop: 18,
-              padding: 13,
-              borderRadius: 12,
-              backgroundColor: tab === 'assistant' ? c.surface : 'transparent',
+              marginTop: 15,
+              padding: 14,
+              borderRadius: 16,
+              backgroundColor: tab === 'assistant' ? 'rgba(242,242,247,0.95)' : 'rgba(255,255,255,0.56)',
               borderWidth: 1,
-              borderColor: tab === 'assistant' ? c.line : 'transparent',
-              gap: 6,
+              borderColor: tab === 'assistant' ? c.blue : c.line,
+              gap: 8,
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -417,15 +429,14 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
             </View>
             <Text style={{ color: c.muted, fontSize: 10, marginLeft: 27 }}>最近一句 · 让内容继续</Text>
           </Pressable>
-          <View style={{ marginTop: 20, gap: 8, borderTopWidth: 1, borderColor: c.line, paddingTop: 16 }}>
-            <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 1 }}>工具入口</Text>
+          <View style={{ marginTop: 18, gap: 3, borderTopWidth: 1, borderColor: c.line, paddingTop: 13 }}>
             {legacyNavigation.map(({ id, label, Icon }) => (
               <Pressable
                 key={id}
                 accessibilityRole="button"
                 accessibilityLabel={label}
                 onPress={() => selectTab(id)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7, paddingHorizontal: 4 }}
               >
                 <Icon color={c.muted} size={15} />
                 <Text style={{ color: c.muted, fontSize: 12 }}>{label}</Text>
@@ -447,22 +458,23 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
       <View style={{ flex: 1 }}>
         <View
           style={{
-            paddingHorizontal: desktop ? 46 : 22,
-            paddingTop: desktop ? 32 : 52,
-            paddingBottom: 22,
+            paddingHorizontal: desktop ? 38 : 22,
+            paddingTop: desktop ? 18 : 52,
+            paddingBottom: desktop ? 16 : 22,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
             borderBottomWidth: 1,
             borderColor: c.line,
             gap: 10,
+            ...(desktopGlass ?? {}),
           }}
         >
           <View>
             <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 2, marginBottom: 8 }}>
               {desktop ? 'THE PRIVATE LIBRARY' : '生平 · LIFE SCRIBE'}
             </Text>
-            <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 26, fontFamily: serif }}>
+            <Text accessibilityRole="header" style={{ color: c.ink, fontSize: desktop ? 23 : 26, fontFamily: desktop ? undefined : serif, fontWeight: desktop ? '600' : undefined }}>
               {allNavigation.find((item) => item.id === tab)?.label}
             </Text>
           </View>
@@ -482,7 +494,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
             </Button>
           </View>
         </View>
-        {!desktop && (
+        {!desktop && !immersiveEcho && (
           <View
             style={{
               flexDirection: 'row',
@@ -513,7 +525,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
             <Text style={{ color: c.green, fontSize: 13, lineHeight: 21 }}>{notice}</Text>
           </Pressable>
         ) : null}
-        <ScrollView contentContainerStyle={{ padding: desktop ? 42 : 20, paddingBottom: 34, gap: 24 }}>
+        <ScrollView contentContainerStyle={{ padding: immersiveEcho ? 0 : desktop ? 42 : 20, paddingBottom: immersiveEcho ? 0 : 34, gap: immersiveEcho ? 0 : 24 }}>
           {library.identityJoin && library.identityJoin.kind !== 'recovery-key' && (
             <View style={{ gap: 10 }}>
               <Hint>设备连接尚未完成，请在偏好设置继续或取消。原有私书仍可阅读。</Hint>
@@ -530,6 +542,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
               library={library}
               controller={controller}
               desktop={desktop}
+              immersive={immersiveEcho}
               onOpen={(id) => {
                 setSelected(id);
                 selectTab('book');
@@ -561,8 +574,85 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
           {tab === 'assistant' && desktop && <AssistantPage controller={controller} library={library} />}
           {tab === 'book' && (
             <>
+              {!desktop && (
+                <View style={{ gap: 14 }}>
+                  <View style={{ flexDirection: 'row', gap: 14, alignItems: 'stretch' }}>
+                    <View style={{ width: 108, minHeight: 146, borderRadius: 12, backgroundColor: c.green, padding: 14, justifyContent: 'space-between' }}>
+                      <Text style={{ color: '#FFFFFFB8', fontSize: 9, letterSpacing: 1.5 }}>LIFE SCRIBE</Text>
+                      <Text style={{ color: '#FFFFFF', fontFamily: serif, fontSize: 20, lineHeight: 28 }}>{library.settings.bookTitle}</Text>
+                      <Text style={{ color: '#FFFFFFB8', fontSize: 9 }}>{new Date().getFullYear()}</Text>
+                    </View>
+                    <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
+                      <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 1.5 }}>你的生活，正在成书</Text>
+                      <Text style={{ color: c.ink, fontFamily: serif, fontSize: 22, lineHeight: 31 }}>{library.settings.bookTitle}</Text>
+                      <Text style={{ color: c.muted, fontSize: 12, lineHeight: 19 }}>{pages.length ? `已经留下 ${pages.length} 页记忆` : '写下第一句，故事从这里开始'}</Text>
+                    </View>
+                  </View>
+                  {library.bookStats.show && (
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      {[['页数', `${pages.length}`], ['素材', `${library.evidence.length}`], ['章节', `${Math.max(1, pages.length ? Math.ceil(pages.length / 7) : 1)}`]].map(([label, value]) => (
+                        <View key={label} style={{ flex: 1, backgroundColor: c.surface, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 10, gap: 4 }}>
+                          <Text style={{ color: c.muted, fontSize: 10 }}>{label}</Text>
+                          <Text style={{ color: c.ink, fontFamily: serif, fontSize: 20 }}>{value}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              )}
               <View style={{ flexDirection: desktop ? 'row' : 'column', gap: 30 }}>
                 <View style={{ flex: 1, gap: 22 }}>
+                  {desktop && (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'stretch',
+                        gap: 18,
+                        padding: 18,
+                        borderRadius: 18,
+                        borderWidth: 1,
+                        borderColor: c.line,
+                        ...desktopGlass,
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: 88,
+                          minHeight: 108,
+                          borderRadius: 10,
+                          padding: 12,
+                          justifyContent: 'flex-end',
+                          backgroundColor: c.green,
+                        }}
+                      >
+                        <Text style={{ color: '#FFFFFF', fontSize: 9, letterSpacing: 1.5 }}>LIFE SCRIBE</Text>
+                        <Text style={{ color: '#FFFFFF', fontFamily: serif, fontSize: 16, lineHeight: 21, marginTop: 6 }}>
+                          {library.settings.bookTitle}
+                        </Text>
+                      </View>
+                      <View style={{ flex: 1, justifyContent: 'space-between', gap: 12 }}>
+                        <View style={{ gap: 5 }}>
+                          <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 1.5 }}>YOUR PRIVATE BOOK</Text>
+                          <Text style={{ color: c.ink, fontSize: 20, fontWeight: '600' }}>{library.settings.bookTitle}</Text>
+                          <Text style={{ color: c.muted, fontSize: 11 }}>??? ? ????????</Text>
+                        </View>
+                        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                          <View style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9, backgroundColor: c.pale }}>
+                            <Text style={{ color: c.ink, fontSize: 12 }}>{pages.length}</Text>
+                            <Text style={{ color: c.muted, fontSize: 10 }}>???</Text>
+                          </View>
+                          <View style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9, backgroundColor: c.pale }}>
+                            <Text style={{ color: c.ink, fontSize: 12 }}>{library.evidence.length}</Text>
+                            <Text style={{ color: c.muted, fontSize: 10 }}>???</Text>
+                          </View>
+                          <View style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9, backgroundColor: c.pale }}>
+                            <Text style={{ color: c.ink, fontSize: 12 }}>{library.pages.filter((item) => item.status === 'accepted').length}</Text>
+                            <Text style={{ color: c.muted, fontSize: 10 }}>???</Text>
+                          </View>
+                        </View>
+                      </View>
+                    </View>
+                  )}
                   <View
                     style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
                   >
@@ -852,14 +942,14 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                   )}
                 </View>
                 {desktop && (
-                  <View style={{ width: 230, gap: 26 }}>
+                  <View style={{ width: 230, gap: 20, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: c.line, ...desktopGlass }}>
                     <View style={{ paddingBottom: 19, borderBottomWidth: 1, borderColor: c.line, gap: 11 }}>
                       <Text style={{ fontFamily: serif, fontSize: 16, color: c.ink }}>这一卷的目录</Text>
                       <Text style={{ color: c.muted, fontSize: 11 }}>每段生活，都有自己的位置。</Text>
                     </View>
                     <ChapterList pages={pages} selectedId={page?.id} onSelect={setSelected} />
                     <View
-                      style={{ marginTop: 8, padding: 18, backgroundColor: c.pale, borderRadius: 8, gap: 11 }}
+                      style={{ marginTop: 4, padding: 16, backgroundColor: c.pale, borderRadius: 12, gap: 11 }}
                     >
                       <Feather size={19} color={c.green} />
                       <Text style={{ fontFamily: serif, color: c.green, fontSize: 14, lineHeight: 26 }}>
@@ -1035,9 +1125,10 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
             style={{
               flexDirection: 'row',
               borderTopWidth: 1,
-              borderColor: c.line,
-              backgroundColor: c.surface,
+              borderColor: immersiveEcho ? '#FFFFFF26' : c.line,
+              backgroundColor: immersiveEcho ? '#162033E6' : c.surface,
               paddingBottom: Platform.OS === 'ios' ? 22 : 8,
+              ...(immersiveEcho ? { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 20 } : {}),
             }}
           >
             {navigation.map(({ id, label, Icon }) => (
@@ -1048,8 +1139,8 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                 onPress={() => selectTab(id)}
                 style={{ flex: 1, alignItems: 'center', paddingTop: 13, gap: 6 }}
               >
-                <Icon color={tab === id ? c.green : c.muted} size={20} />
-                <Text style={{ color: tab === id ? c.green : c.muted, fontSize: 10 }}>{label}</Text>
+                <Icon color={immersiveEcho ? '#FFFFFF' : tab === id ? c.green : c.muted} size={20} />
+                <Text style={{ color: immersiveEcho ? '#FFFFFF' : tab === id ? c.green : c.muted, fontSize: 10 }}>{label}</Text>
               </Pressable>
             ))}
           </View>
@@ -1226,12 +1317,14 @@ function EchoHome({
   library,
   controller,
   desktop,
+  immersive = false,
   onOpen,
   onCapture,
 }: {
   library: Library;
   controller: BookController;
   desktop: boolean;
+  immersive?: boolean;
   onOpen: (id: string) => void;
   onCapture: () => void;
 }) {
@@ -1277,6 +1370,39 @@ function EchoHome({
   const restoreIgnored = () => {
     void controller.restoreEcho().then(() => controller.refreshOpening());
   };
+  if (immersive) {
+    return (
+      <View style={{ minHeight: 760, flex: 1, backgroundColor: '#162033', position: 'relative', overflow: 'hidden' }}>
+        {source?.type === 'photo' ? (
+          <EvidenceImage evidence={source} controller={controller} opening />
+        ) : (
+          <View style={{ flex: 1, backgroundColor: '#26364d' }} />
+        )}
+        <View pointerEvents="none" style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(5,12,24,.50)' }} />
+        <View style={{ position: 'absolute', top: 22, left: 22, right: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ color: '#FFFFFFB8', fontSize: 11, letterSpacing: 2 }}>回响 · OPENING</Text>
+          <IconButton label="记下一刻" onPress={onCapture} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF26' }}>
+            <Plus size={22} color="#FFFFFF" />
+          </IconButton>
+        </View>
+        <View style={{ position: 'absolute', left: 22, right: 22, bottom: 104, gap: 14 }}>
+          <Text style={{ color: '#FFFFFFB8', fontSize: 11 }}>{page && version ? `${prettyDate(page.date)} · ${version.title}` : '你的私书'}</Text>
+          <Text style={{ color: '#FFFFFF', fontFamily: serif, fontSize: 29, lineHeight: 43 }}>
+            {quote || '这是你以后会看到的样子。'}
+          </Text>
+          <Text style={{ color: '#FFFFFFB8', fontSize: 12 }}>
+            {page ? (library.opening.quoteSource === 'ai' ? 'AI 整理' : '来自你留下的原话') : '从一句话、一张照片或一段声音开始'}
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {page ? <Button onPress={() => onOpen(page.id)}>翻开这一页</Button> : <Button onPress={onCapture}>写下第一句</Button>}
+            <Button variant="secondary" onPress={rotatePage}>换一页</Button>
+            {page && quotes.length > 1 && <Button variant="quiet" onPress={rotateQuote}>换一句</Button>}
+            {page && <Button variant="quiet" onPress={saveCurrent}>{saved ? '已收藏' : '收藏回响'}</Button>}
+          </View>
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={{ gap: 22 }}>
       <View style={{ gap: 8 }}>
