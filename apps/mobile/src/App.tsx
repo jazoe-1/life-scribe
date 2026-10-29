@@ -44,6 +44,7 @@ import {
   Users,
   UserRound,
   MessageCircle,
+  Mail,
   Eye,
   EyeOff,
   SlidersHorizontal,
@@ -104,7 +105,7 @@ import { automationEnvironment } from './automationEnvironment';
 import { CommunityPanel } from './components/CommunityPanel';
 import { requestBrowserNotificationPermission, requestNativeNotificationPermission } from './notifications';
 
-type Tab = 'echo' | 'book' | 'assistant' | 'community' | 'me' | 'basket' | 'settings';
+type Tab = 'echo' | 'book' | 'assistant' | 'community' | 'mail' | 'me' | 'basket' | 'settings';
 type DialogState =
   | 'capture'
   | 'record'
@@ -205,7 +206,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
     setTab(next);
     // Persist navigation intent with the encrypted library so desktop and mobile
     // reopen on the same page without introducing a second storage layer.
-    void controller.saveSettings({ lastTab: next }).catch(() => undefined);
+    if (next !== 'mail') void controller.saveSettings({ lastTab: next }).catch(() => undefined);
   };
   const [selected, setSelected] = useState<string>();
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -327,8 +328,32 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
     Icon: MessageCircle,
     caption: '一句话处理，不做陪伴',
   };
-  const allNavigation = [...navigation, assistantNavigation, ...legacyNavigation];
-  const immersiveEcho = !desktop && Platform.OS !== 'web' && tab === 'echo';
+  const mailNavigation = {
+    id: 'mail' as const,
+    label: '邮册',
+    Icon: Mail,
+    caption: '寄出的信，和收到的回声',
+  };
+  const allNavigation = desktop
+    ? [
+        navigation[0]!,
+        navigation[1]!,
+        assistantNavigation,
+        navigation[2]!,
+        mailNavigation,
+        navigation[3]!,
+        ...legacyNavigation,
+      ]
+    : [...navigation, assistantNavigation, ...legacyNavigation];
+  const desktopNavigation = [
+    navigation[0]!,
+    navigation[1]!,
+    assistantNavigation,
+    navigation[2]!,
+    mailNavigation,
+    navigation[3]!,
+  ];
+  const immersiveEcho = !desktop && tab === 'echo';
   const quickAction = (Icon: typeof Camera, label: string, onPress: () => void) => (
     <Pressable
       key={label}
@@ -374,61 +399,65 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
               <Text style={{ color: c.muted, fontSize: 8, letterSpacing: 3, marginTop: 3 }}>LIFE SCRIBE</Text>
             </View>
           </View>
-          <View style={{ gap: 7 }}>
-            {navigation.map(({ id, label, Icon, caption }) => (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                onPress={() => selectTab(id)}
-                style={{
-                  paddingHorizontal: 13,
-                  paddingVertical: 12,
-                  borderRadius: 12,
-                  backgroundColor: tab === id ? 'rgba(255,255,255,0.92)' : 'transparent',
-                  borderWidth: tab === id ? 1 : 0,
-                  borderColor: tab === id ? c.line : 'transparent',
-                  gap: 7,
-                }}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-                  <Icon color={tab === id ? c.green : c.muted} size={18} />
-                  <Text
-                    style={{
-                      color: tab === id ? c.ink : c.muted,
-                      fontSize: 14,
-                      fontWeight: tab === id ? '600' : '400',
-                    }}
-                  >
-                    {label}
-                  </Text>
-                </View>
-                {tab === id && (
-                  <Text style={{ fontSize: 10, color: c.muted, marginLeft: 29 }}>{caption}</Text>
-                )}
-              </Pressable>
-            ))}
+          <View style={{ gap: 5 }}>
+            {desktopNavigation.map(({ id, label, Icon, caption }) =>
+              id === 'assistant' ? (
+                <Pressable
+                  key={id}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  onPress={() => selectTab(id)}
+                  style={{
+                    marginVertical: 5,
+                    padding: 13,
+                    borderRadius: 14,
+                    backgroundColor: tab === id ? 'rgba(242,242,247,0.95)' : 'rgba(255,255,255,0.56)',
+                    borderWidth: 1,
+                    borderColor: tab === id ? c.blue : c.line,
+                    gap: 7,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <Icon color={tab === id ? c.blue : c.muted} size={17} />
+                    <Text style={{ color: tab === id ? c.ink : c.muted, fontSize: 13 }}>{label}</Text>
+                  </View>
+                  <Text style={{ color: c.muted, fontSize: 10, marginLeft: 27 }}>{caption}</Text>
+                </Pressable>
+              ) : (
+                <Pressable
+                  key={id}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  onPress={() => selectTab(id)}
+                  style={{
+                    paddingHorizontal: 13,
+                    paddingVertical: 11,
+                    borderRadius: 11,
+                    backgroundColor: tab === id ? 'rgba(255,255,255,0.92)' : 'transparent',
+                    borderWidth: tab === id ? 1 : 0,
+                    borderColor: tab === id ? c.line : 'transparent',
+                    gap: 6,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+                    <Icon color={tab === id ? c.green : c.muted} size={18} />
+                    <Text
+                      style={{
+                        color: tab === id ? c.ink : c.muted,
+                        fontSize: 14,
+                        fontWeight: tab === id ? '600' : '400',
+                      }}
+                    >
+                      {label}
+                    </Text>
+                  </View>
+                  {tab === id && (
+                    <Text style={{ fontSize: 10, color: c.muted, marginLeft: 29 }}>{caption}</Text>
+                  )}
+                </Pressable>
+              ),
+            )}
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="助手"
-            onPress={() => selectTab('assistant')}
-            style={{
-              marginTop: 15,
-              padding: 14,
-              borderRadius: 16,
-              backgroundColor: tab === 'assistant' ? 'rgba(242,242,247,0.95)' : 'rgba(255,255,255,0.56)',
-              borderWidth: 1,
-              borderColor: tab === 'assistant' ? c.blue : c.line,
-              gap: 8,
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <MessageCircle color={tab === 'assistant' ? c.blue : c.muted} size={17} />
-              <Text style={{ color: tab === 'assistant' ? c.ink : c.muted, fontSize: 13 }}>助手</Text>
-            </View>
-            <Text style={{ color: c.muted, fontSize: 10, marginLeft: 27 }}>最近一句 · 让内容继续</Text>
-          </Pressable>
           <View style={{ marginTop: 18, gap: 3, borderTopWidth: 1, borderColor: c.line, paddingTop: 13 }}>
             {legacyNavigation.map(({ id, label, Icon }) => (
               <Pressable
@@ -462,53 +491,55 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <View
-          style={{
-            paddingHorizontal: desktop ? 38 : 22,
-            paddingTop: desktop ? 18 : 52,
-            paddingBottom: desktop ? 16 : 22,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottomWidth: 1,
-            borderColor: c.line,
-            gap: 10,
-            ...(desktopGlass ?? {}),
-          }}
-        >
-          <View>
-            <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 2, marginBottom: 8 }}>
-              {desktop ? 'THE PRIVATE LIBRARY' : '生平 · LIFE SCRIBE'}
-            </Text>
-            <Text
-              accessibilityRole="header"
-              style={{
-                color: c.ink,
-                fontSize: desktop ? 23 : 26,
-                fontFamily: desktop ? undefined : serif,
-                fontWeight: desktop ? '600' : undefined,
-              }}
-            >
-              {allNavigation.find((item) => item.id === tab)?.label}
-            </Text>
+        {(!immersiveEcho || Platform.OS === 'web') && (
+          <View
+            style={{
+              paddingHorizontal: desktop ? 38 : 22,
+              paddingTop: desktop ? 18 : 52,
+              paddingBottom: desktop ? 16 : 22,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderBottomWidth: 1,
+              borderColor: c.line,
+              gap: 10,
+              ...(desktopGlass ?? {}),
+            }}
+          >
+            <View>
+              <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 2, marginBottom: 8 }}>
+                {desktop ? 'THE PRIVATE LIBRARY' : '生平 · LIFE SCRIBE'}
+              </Text>
+              <Text
+                accessibilityRole="header"
+                style={{
+                  color: c.ink,
+                  fontSize: desktop ? 23 : 26,
+                  fontFamily: desktop ? undefined : serif,
+                  fontWeight: desktop ? '600' : undefined,
+                }}
+              >
+                {allNavigation.find((item) => item.id === tab)?.label}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+              {desktop && (
+                <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+                  <ShieldCheck size={13} color={c.muted} />
+                  <Text style={{ color: c.muted, fontSize: 11 }}>仅自己可见</Text>
+                </View>
+              )}
+              <Button
+                disabled={!!library.identityJoin && library.identityJoin.kind !== 'recovery-key'}
+                onPress={() => setDialog('capture')}
+              >
+                <Plus size={15} color={c.surface} />
+                <Text style={{ color: c.surface, fontSize: 13 }}>记下一刻</Text>
+              </Button>
+            </View>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-            {desktop && (
-              <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-                <ShieldCheck size={13} color={c.muted} />
-                <Text style={{ color: c.muted, fontSize: 11 }}>仅自己可见</Text>
-              </View>
-            )}
-            <Button
-              disabled={!!library.identityJoin && library.identityJoin.kind !== 'recovery-key'}
-              onPress={() => setDialog('capture')}
-            >
-              <Plus size={15} color={c.surface} />
-              <Text style={{ color: c.surface, fontSize: 13 }}>记下一刻</Text>
-            </Button>
-          </View>
-        </View>
-        {!desktop && !immersiveEcho && (
+        )}
+        {!desktop && (!immersiveEcho || Platform.OS === 'web') && (
           <View
             style={{
               flexDirection: 'row',
@@ -582,6 +613,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
               }}
             />
           )}
+          {tab === 'mail' && desktop && <MailHome library={library} controller={controller} />}
           {tab === 'me' && (
             <MeHome
               library={library}
@@ -1536,9 +1568,14 @@ function EchoHome({
             alignItems: 'center',
           }}
         >
-          <Text style={{ color: '#FFFFFFB8', fontSize: 11, letterSpacing: 2 }}>回响 · OPENING</Text>
+          <View style={{ gap: 5 }}>
+            <Text style={{ color: '#FFFFFFB8', fontSize: 11, letterSpacing: 2 }}>回响 · OPENING</Text>
+            <Text style={{ color: '#FFFFFFE6', fontFamily: serif, fontSize: 18 }}>
+              先看见过去，再想记录。
+            </Text>
+          </View>
           <IconButton
-            label="记下一刻"
+            label={Platform.OS === 'web' ? '快速记录' : '记下一刻'}
             onPress={onCapture}
             style={{
               width: 44,
@@ -1595,7 +1632,7 @@ function EchoHome({
       <View style={{ gap: 8 }}>
         <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>回响 · OPENING</Text>
         <Text style={{ color: c.ink, fontFamily: serif, fontSize: 28 }}>先看见过去，再想记录。</Text>
-        <Hint>这里没有任务。只是随机翻到你曾经留下的一页。本周还可翻 {weeklyRemaining} 次。</Hint>
+        <Hint>随机翻到你曾经留下的一页。本周还可翻 {weeklyRemaining} 次。</Hint>
         {library.opening.savedPageIds.length > 0 && (
           <Button variant="quiet" onPress={() => void controller.openSavedEcho()}>
             打开收藏的回响（{library.opening.savedPageIds.length}）
@@ -1612,9 +1649,26 @@ function EchoHome({
             overflow: 'hidden',
           }}
         >
-          {source?.type === 'photo' && desktop ? (
-            <View style={{ height: 430, position: 'relative', backgroundColor: '#1D1D1F' }}>
-              <EvidenceImage evidence={source} controller={controller} opening />
+          {desktop ? (
+            <View style={{ height: 470, position: 'relative', backgroundColor: '#1D1D1F' }}>
+              {source?.type === 'photo' ? (
+                <EvidenceImage evidence={source} controller={controller} opening />
+              ) : (
+                <View style={{ flex: 1, backgroundColor: '#273548' }}>
+                  <View style={{ flex: 1, backgroundColor: '#3B4A5C', opacity: 0.72 }} />
+                  <View
+                    style={{
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: '54%',
+                      backgroundColor: '#152235',
+                      opacity: 0.86,
+                    }}
+                  />
+                </View>
+              )}
               <View
                 pointerEvents="none"
                 style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,.42)' }}
@@ -1649,7 +1703,7 @@ function EchoHome({
               </View>
             </View>
           ) : null}
-          {!(source?.type === 'photo' && desktop) && (
+          {!desktop && (
             <View style={{ padding: 24, gap: 18 }}>
               {source?.type === 'photo' && <EvidenceImage evidence={source} controller={controller} />}
               <Text style={{ color: c.muted, fontSize: 11 }}>
@@ -1690,18 +1744,26 @@ function EchoHome({
       ) : (
         <View
           style={{
-            backgroundColor: c.surface,
+            backgroundColor: desktop ? '#202D3B' : c.surface,
             borderRadius: 18,
             padding: 30,
             borderWidth: 1,
-            borderColor: c.line,
+            borderColor: desktop ? '#FFFFFF24' : c.line,
+            minHeight: desktop ? 430 : undefined,
+            justifyContent: desktop ? 'center' : undefined,
             gap: 15,
           }}
         >
-          <Sparkles color={c.green} size={28} />
-          <Text style={{ color: c.ink, fontFamily: serif, fontSize: 22 }}>这是你以后会看到的样子。</Text>
-          <Hint>从一句话、一张照片或一段声音开始。你不用每天记录。</Hint>
-          <Button onPress={onCapture}>写下第一句</Button>
+          <Sparkles color={desktop ? '#FFFFFFB8' : c.green} size={28} />
+          <Text style={{ color: desktop ? '#FFFFFF' : c.ink, fontFamily: serif, fontSize: 22 }}>
+            这是你以后会看到的样子。
+          </Text>
+          <Text style={{ color: desktop ? '#FFFFFFB8' : c.muted, fontSize: 13, lineHeight: 22 }}>
+            从一句话、一张照片或一段声音开始。你不用每天记录。
+          </Text>
+          <Button style={{ alignSelf: 'flex-start' }} onPress={onCapture}>
+            写下第一句
+          </Button>
           {library.opening.ignoredPageIds.length > 0 && (
             <Button variant="secondary" onPress={restoreIgnored}>
               恢复忽略的旧页
@@ -1869,6 +1931,89 @@ function CommunityHome({
           })
         )}
       </View>
+    </View>
+  );
+}
+
+function MailHome({ library, controller }: { library: Library; controller: BookController }) {
+  const c = usePalette();
+  const inbox = library.letters.filter((letter) => letter.mailbox === 'inbox');
+  const sent = library.letters.filter((letter) => letter.mailbox === 'sent');
+  return (
+    <View style={{ maxWidth: 860, gap: 24 }}>
+      <View style={{ gap: 8 }}>
+        <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>MAILBOX · 邮册</Text>
+        <Text style={{ color: c.ink, fontSize: 30, fontWeight: '600' }}>寄出的信，和收到的回声。</Text>
+        <Hint>一页一段通信。信件只留在你的私书里，不公开展示。</Hint>
+      </View>
+      <View
+        style={{
+          backgroundColor: c.surface,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: c.line,
+          padding: 22,
+          gap: 18,
+        }}
+      >
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <Mail size={18} color={c.green} />
+          <Text style={{ color: c.ink, fontSize: 17, fontWeight: '600' }}>收件箱</Text>
+          <Pill>{`${inbox.length} 封`}</Pill>
+        </View>
+        {inbox.length === 0 ? (
+          <Hint>还没有收到的信。你分享的一页，可能在某天遇见回声。</Hint>
+        ) : (
+          inbox.map((letter) => (
+            <View key={letter.id} style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 14, gap: 8 }}>
+              <Text style={{ color: c.ink, fontSize: 14 }}>{letter.pageId}</Text>
+              <Hint>{letter.status === 'read' ? '已读 · 等待下一回合' : '有一封信待阅读'}</Hint>
+              <Button variant="secondary" onPress={() => void controller.setLetterMailbox(letter.id, false)}>
+                收起这封信
+              </Button>
+            </View>
+          ))
+        )}
+      </View>
+      <View
+        style={{
+          backgroundColor: c.surface,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: c.line,
+          padding: 22,
+          gap: 18,
+        }}
+      >
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <ArrowUpRight size={18} color={c.muted} />
+          <Text style={{ color: c.ink, fontSize: 17, fontWeight: '600' }}>已寄出</Text>
+          <Pill>{`${sent.length} 封`}</Pill>
+        </View>
+        {sent.length === 0 ? (
+          <Hint>你还没有寄出信件。先在社区分享一页，再决定是否打开来信。</Hint>
+        ) : (
+          sent.map((letter) => (
+            <View key={letter.id} style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 14, gap: 8 }}>
+              <Text style={{ color: c.ink, fontSize: 14 }}>{letter.pageId}</Text>
+              <Hint>{letter.status === 'read' ? '对方已读' : '等待对方阅读'}</Hint>
+            </View>
+          ))
+        )}
+      </View>
+      {library.letterThreads
+        .filter((thread) => thread.status === 'active')
+        .map((thread) => (
+          <View
+            key={thread.id}
+            style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+          >
+            <Hint>通信仍在进行中 · {thread.pageId}</Hint>
+            <Button variant="quiet" onPress={() => void controller.closeLetter(thread.id)}>
+              到此为止
+            </Button>
+          </View>
+        ))}
     </View>
   );
 }
