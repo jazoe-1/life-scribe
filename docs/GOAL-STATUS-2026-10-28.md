@@ -4,7 +4,7 @@
 
 ## Phase 0 Windows 验收更新
 
-- `pnpm test`：44 个测试文件、278 项通过。
+- `pnpm test`：44 个测试文件、279 项通过。
 - `pnpm test:e2e`：桌面 Chrome 与 mobile-web 模拟设备共 72/72 通过。
 - `pnpm test:desktop:storage`：Rust 原生存储 7/7 通过；`pnpm test:desktop:smoke` 通过。
 - `pnpm build:desktop`：Windows x64 NSIS 安装包生成成功。
@@ -59,7 +59,7 @@
 
 当前验证：
 
-- pnpm test：44 个测试文件，278 项通过。
+- pnpm test：44 个测试文件，279 项通过。
 - pnpm test:e2e：Windows 串行配置下 desktop + mobile-web，71 项通过、1 项 mobile-web 助手壳测试按设计跳过；本轮 imageModel/数据权利设置页后的 BYOK 定向 2/2 通过。
 - 本轮回响限量与设置改动后，`tests/e2e/book.spec.ts` + `tests/e2e/byok.spec.ts` desktop/mobile-web 定向 20/20 通过。
 - 本轮助手工具确认改动后，`tests/e2e/assistant.spec.ts` desktop + mobile-web 2/2 通过。

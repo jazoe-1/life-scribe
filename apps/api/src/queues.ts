@@ -11,6 +11,27 @@ export const WORKER_QUEUE_NAMES = [
 export type WorkerQueueName = (typeof WORKER_QUEUE_NAMES)[number];
 
 /**
+ * Queue ownership is explicit even for product loops that do not create a
+ * DraftTask yet. Echo and delivery are reserved for local scheduling and
+ * notification work; they must not be mistaken for model-backed draft jobs.
+ */
+export const WORKER_QUEUE_PURPOSE: Record<WorkerQueueName, string> = {
+  chapter: 'diary draft and generic AI chapter work',
+  portrait: 'monthly portrait batches',
+  echo: 'scheduled echo/revisit work (reserved until it has its own durable task)',
+  deidentify: 'share redaction and privacy checks',
+  moderation: 'illustration safety and moderation checks',
+  deliver: 'notification and delivery work (reserved until it has its own durable task)',
+};
+
+export const TASK_QUEUE_MAP: Partial<Record<NonNullable<Task['kind']> | 'diary', WorkerQueueName>> = {
+  diary: 'chapter',
+  portrait: 'portrait',
+  share: 'deidentify',
+  illustration: 'moderation',
+};
+
+/**
  * Queue-level recovery is for process/Redis failures. Model failures are
  * recorded on the durable job itself by DraftService and are not silently
  * retried, because a provider may have charged an uncertain request.
@@ -25,14 +46,5 @@ export const WORKER_JOB_OPTIONS = {
 } as const;
 
 export function queueForTaskKind(kind: Task['kind'] | undefined): WorkerQueueName {
-  switch (kind) {
-    case 'portrait':
-      return 'portrait';
-    case 'share':
-      return 'deidentify';
-    case 'illustration':
-      return 'moderation';
-    default:
-      return 'chapter';
-  }
+  return TASK_QUEUE_MAP[kind ?? 'diary'] ?? 'chapter';
 }

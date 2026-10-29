@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { WORKER_JOB_OPTIONS, WORKER_QUEUE_NAMES, queueForTaskKind } from './queues';
+import {
+  TASK_QUEUE_MAP,
+  WORKER_JOB_OPTIONS,
+  WORKER_QUEUE_NAMES,
+  WORKER_QUEUE_PURPOSE,
+  queueForTaskKind,
+} from './queues';
 
 describe('worker queue topology', () => {
   it('declares durable queues for every product execution class', () => {
@@ -19,6 +25,18 @@ describe('worker queue topology', () => {
     expect(queueForTaskKind('portrait')).toBe('portrait');
     expect(queueForTaskKind('share')).toBe('deidentify');
     expect(queueForTaskKind('illustration')).toBe('moderation');
+  });
+
+  it('documents reserved queues instead of silently routing them as draft work', () => {
+    expect(Object.keys(WORKER_QUEUE_PURPOSE)).toEqual([...WORKER_QUEUE_NAMES]);
+    expect(TASK_QUEUE_MAP).toEqual({
+      diary: 'chapter',
+      portrait: 'portrait',
+      share: 'deidentify',
+      illustration: 'moderation',
+    });
+    expect(WORKER_QUEUE_PURPOSE.echo).toMatch(/reserved/);
+    expect(WORKER_QUEUE_PURPOSE.deliver).toMatch(/reserved/);
   });
 
   it('keeps infrastructure failures retryable and failed jobs inspectable', () => {

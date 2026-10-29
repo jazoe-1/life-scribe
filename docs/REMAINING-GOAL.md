@@ -13,7 +13,7 @@
 
 当前仍有 **23 条未勾选项**，可归并为 10 类：worker 语义与恢复、真机与原生包、后台通知、真实供应商与计费、正式账户体系、桌面/macOS 验收、社区/来信正式运营、成书兼容性、UI/无障碍终验、真实模型质量与安全集。
 
-本轮 Windows 模拟设备验收已经完成：桌面与 mobile-web E2E 72/72、单测 278/278、桌面存储 7/7、Smoke 和 Windows NSIS 构建均通过；Docker 迁移、Compose、worker 重启恢复也已通过。下一项是 Samsung 真机采集和 Android 原生链路；macOS、真实供应商、正式账户和实体阅读器仍依赖外部环境。
+本轮 Windows 模拟设备验收已经完成：桌面与 mobile-web E2E 72/72、单测 279/279、桌面存储 7/7、Smoke 和 Windows NSIS 构建均通过；Docker 迁移、Compose、worker 重启恢复也已通过。下一项是 Samsung 真机采集和 Android 原生链路；macOS、真实供应商、正式账户和实体阅读器仍依赖外部环境。
 
 Samsung Galaxy Note9 已接入 Windows 并被识别为 MTP，Expo LAN 服务已启动；开启 USB 调试并接受 RSA 后即可继续真机相机/录音/恢复验收。当前 ADB 设备列表为空，不能把这一步记为真机通过。
 
@@ -36,8 +36,8 @@ Samsung Galaxy Note9 已接入 Windows 并被识别为 MTP，Expo LAN 服务已�
 - 通知排期已接入 `BookController.runNotificationCycle()`、Web/移动自动化和原生后台入口，使用稳定 key 去重；浏览器和 Expo 原生端在用户已授权时可投递本地系统通知，真实锁屏/后台准点验收仍未完成。
 - 来信远端操作已接入 `BookController`，支持同步、发信、读信、提醒、结束和邮册收放，并合并回加密本地 Library。
 - 本轮新增 API/领域测试后，验证为 `pnpm typecheck`、`pnpm test`（40 个测试文件 / 211 项）和 `pnpm format:check` 通过；`pnpm build:web` 通过。
-- Windows Tauri debug 原生构建和桌面 smoke 已通过；16 项检查覆盖原生 SQLite/凭据、布局、离线采集、强制退出恢复、同步、打印预览和外部导航拦截。系统打印对话框、安装后协议注册和 macOS 仍未验收。
-- Windows Tauri release 构建和 NSIS bundle 已通过，产物为 `apps/desktop/src-tauri/target/release/bundle/nsis/Life Scribe_0.1.0_x64-setup.exe`；安装后协议注册、签名、系统打印对话框和 macOS 仍未验收。
+- Windows Tauri debug 原生构建和桌面 smoke 已通过；16 项检查覆盖原生 SQLite/凭据、布局、离线采集、强制退出恢复、同步、打印预览和外部导航拦截。系统打印对话框和 macOS 仍未验收，安装后协议注册已有独立 smoke。
+- Windows Tauri release 构建和 NSIS bundle 已通过，产物为 `apps/desktop/src-tauri/target/release/bundle/nsis/Life Scribe_0.1.0_x64-setup.exe`；安装后协议注册 smoke 已通过，签名、系统打印对话框和 macOS 仍未验收。
 - pnpm test:desktop:storage 通过，Rust 原生存储 7 项测试全部通过。
 
 ## 当前判断
@@ -107,7 +107,7 @@ Samsung Galaxy Note9 已接入 Windows 并被识别为 MTP，Expo LAN 服务已�
 ## 运行与质量收尾
 
 - [ ] 完成书页多分支的客户端审阅/合并 UX；BookReview 已能选择远端分支或保留本机并保留双方历史，仍需真实跨设备安装验收和更完整的人工差异视图。
-- [ ] 完成 Windows 安装后协议注册、原生文件/打印对话框、硬件相机/麦克风、通知、签名和安装验收；现有 NSIS 是开发验收产物。
+- [ ] 完成 Windows 原生文件/打印对话框、硬件相机/麦克风、通知、签名和安装验收；当前用户 NSIS 安装、`life-scribe://open` 深链和卸载清理 smoke 已通过。
 - [ ] 完成 macOS 构建/运行、Keychain、窗口、打印和深链接验收，并运行远端 Windows/macOS CI。
 - [ ] 完成真实供应商账单、供应商请求超时后的关联和账目复核；当前人工核定不是自动对账、支付或退款。
 - [ ] 对真实模型执行画像、脱敏、插画安全/质量黄金样例回归；当前质量和风险评分未校准。

@@ -6,7 +6,7 @@
 ## 已通过
 
 - `pnpm lint`：格式检查与 11 个 workspace 的 TypeScript 检查通过。
-- `pnpm test`：44 个测试文件、278 项通过。
+- `pnpm test`：44 个测试文件、279 项通过。
 - `pnpm test:e2e`：桌面 Chrome 与 mobile-web 模拟设备共 72 项通过。浏览器使用 fake camera/microphone，协议服务使用 `127.0.0.1` 本地 fixture，不连接真实供应商。
 - `pnpm test:desktop:storage`：Rust 原生存储 7 项通过。
 - `pnpm test:desktop:smoke`：Windows 桌面运行时 Smoke 通过。
