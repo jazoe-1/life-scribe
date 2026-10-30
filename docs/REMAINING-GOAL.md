@@ -1,5 +1,7 @@
 ﻿# life-scribe 未完成项 Goal
 
+> v1.8 当前进度见 [GOAL-STATUS-V1.8.md](./GOAL-STATUS-V1.8.md)。本轮已完成 G0 token、G1 四 Tab 壳层、G2 回响/书页和 G3 双面画像首版；剩余项继续按 v1.8 基线推进。
+
 **日期：** 2026-10-27  
 **状态：** active  
 **目标：** 对照 PRD v0.1、PRD 增量 v0.2、UI 规范 v0.3 以及 `life-scribe-design-v0.3.zip`，把当前项目尚未完成或尚未验收的工作拆成可执行清单。
