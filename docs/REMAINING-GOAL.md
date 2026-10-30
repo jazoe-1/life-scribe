@@ -21,6 +21,8 @@ Samsung Galaxy Note9 已接入 Windows 并被识别为 MTP，Expo LAN 服务已�
 
 Note9（SM-N960U1）已完成 USB 调试授权并通过 Expo Go + ADB reverse 进行真机 smoke：文本记录、书页恢复、回响、社区、我的、偏好设置、相机拍摄保存、录音保存均已走通；截图集中在 `.work/note9-screens/`。本轮相机保存出的样张为黑帧，仍需独立 development build 再验相机预览、权限和后台链路；Expo Go 仅验证前台流程。
 
+2026-10-30 新增 v1.8 设计基线：以 [DESIGN-FEEDBACK-V1.8.md](./DESIGN-FEEDBACK-V1.8.md) 和 [GOAL-DESIGN-V1.8.md](./GOAL-DESIGN-V1.8.md) 为后续 UI goal；v1.8 替代 v0.3 在日常壳层上的冲突规则，新增双面流幕、单面记录范围、阅读翻页、寄信动效、文案 lint 和逐屏验收要求。
+
 ## 2026-10-28 本轮进展
 
 - 已补齐 `PackagingProfile`、`PromptRun`、长期记忆、助手线程、封存页、通知排期、授权和书页统计等首版领域模型；其中讲法、提示词、记忆、授权、统计已有基础 UI。
