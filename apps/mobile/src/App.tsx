@@ -623,7 +623,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                       {library.bookStats.show && (
                         <Text style={{ color: c.muted, fontSize: 13 }}>
                           {pages.length} 页 · {new Set(pages.map((item) => item.date)).size} 天 ·{' '}
-                          {Math.max(1, Math.ceil(pages.length / 7))} 章
+                          {pages.length ? Math.ceil(pages.length / 7) : 0} 章
                         </Text>
                       )}
                     </View>
@@ -668,7 +668,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                             {[
                               [`${pages.length}`, '页'],
                               [`${new Set(pages.map((item) => item.date)).size}`, '天'],
-                              [`${Math.max(1, Math.ceil(pages.length / 7))}`, '章'],
+                              [`${pages.length ? Math.ceil(pages.length / 7) : 0}`, '章'],
                             ].map(([value, label]) => (
                               <View
                                 key={label}
