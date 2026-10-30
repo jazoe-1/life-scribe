@@ -216,8 +216,8 @@ export function CommunityPanel({ library, controller, onOpenShare, notify = () =
   return (
     <View style={{ gap: 18 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ color: c.ink, fontFamily: serif, fontSize: 26 }}>一页一页，慢慢相遇。</Text>
-        <Hint>只有共鸣和来信；没有评论区、粉丝数或排行榜。</Hint>
+        <Text style={{ color: c.ink, fontFamily: serif, fontSize: 26 }}>社区</Text>
+        <Hint>共鸣与来信。</Hint>
       </View>
 
       <View style={card}>
@@ -230,7 +230,7 @@ export function CommunityPanel({ library, controller, onOpenShare, notify = () =
             {issuePublications(latestIssue, published).map((publication) => publicationCard(publication))}
           </>
         ) : (
-          <Hint>周刊由人工挑选，当前还没有已发布的期次。</Hint>
+          <Hint>还没有内容</Hint>
         )}
       </View>
 
@@ -239,12 +239,12 @@ export function CommunityPanel({ library, controller, onOpenShare, notify = () =
         {published.length ? (
           published.map((publication) => publicationCard(publication))
         ) : (
-          <Hint>还没有可翻开的匿名页。</Hint>
+          <Hint>还没有内容</Hint>
         )}
       </View>
       <View style={card}>
         <Text style={{ color: c.ink, fontFamily: serif, fontSize: 20 }}>随机翻开</Text>
-        <Hint>从公开的人间页中随机翻开一页；每天最多三页，不会改变作者的共鸣、举报或屏蔽状态。</Hint>
+        <Hint>每天最多翻开三页。</Hint>
         <Button
           variant="secondary"
           disabled={!published.length}
@@ -258,7 +258,7 @@ export function CommunityPanel({ library, controller, onOpenShare, notify = () =
         >
           随机翻开一页
         </Button>
-        {featuredPublication ? publicationCard(featuredPublication) : <Hint>还没有可翻开的匿名页。</Hint>}
+        {featuredPublication ? publicationCard(featuredPublication) : <Hint>还没有内容</Hint>}
       </View>
 
       <View style={card}>
@@ -266,7 +266,7 @@ export function CommunityPanel({ library, controller, onOpenShare, notify = () =
         {pending.length ? (
           pending.map((publication) => publicationCard(publication, true))
         ) : (
-          <Hint>没有等待审核的候选。</Hint>
+          <Hint>还没有内容</Hint>
         )}
         {onOpenShare && library.shares.length > 0 && (
           <Button variant="secondary" onPress={() => onOpenShare(library.shares[0]!.id)}>
