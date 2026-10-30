@@ -1,4 +1,5 @@
-﻿import { expect, test } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { strFromU8, unzipSync } from 'fflate';
 
@@ -36,7 +37,7 @@ test('exports the selected book locally, with explicit source and photo options,
   await page.getByRole('button', { name: '保存这一版', exact: true }).click();
   await expect(page.getByLabel('正文', { exact: true })).toBeHidden();
   await expect(page.getByText('这一天，我沿着河边散步。', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByRole('button', { name: '制作 PDF / EPUB', exact: true }).click();
   await expect(page.getByLabel('包含原始照片', { exact: true })).not.toBeChecked();
   await expect(page.getByLabel('附上原始依据摘录', { exact: true })).not.toBeChecked();

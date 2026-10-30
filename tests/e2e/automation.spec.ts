@@ -1,4 +1,5 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 
 async function setup(page: Page) {
@@ -9,7 +10,7 @@ async function setup(page: Page) {
   await page.getByRole('button', { name: '收进书里', exact: true }).click();
   await expect(page.getByLabel('想留下的话', { exact: true })).toBeHidden();
   await page.clock.setFixedTime(new Date());
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('偏好已保存');
@@ -49,7 +50,7 @@ test('waits on unknown Wi-Fi, then automatically writes once within explicit aut
   await page.reload();
   await page.getByRole('button', { name: '书', exact: true }).click();
   await expect(page.getByRole('heading', { name: '被收好的一天', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   panel = page.getByTestId('automation-panel');
   await expect(panel.getByRole('button', { name: '停用自动整理', exact: true })).toBeVisible();
   const downloading = page.waitForEvent('download');

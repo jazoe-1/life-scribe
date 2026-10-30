@@ -115,7 +115,7 @@ export function Button({
     >
       {busy ? <ActivityIndicator size="small" color={color} /> : null}
       {typeof children === 'string' ? (
-        <Text style={{ color, fontFamily: uiTokens.fontFamily.sans, fontSize: 14, fontWeight: '500' }}>
+        <Text style={{ color, fontFamily: uiTokens.fontFamily.sans, fontSize: 15, fontWeight: '500' }}>
           {children}
         </Text>
       ) : (
@@ -246,7 +246,10 @@ export function Dialog({
               paddingBottom: 12,
             }}
           >
-            <Text accessibilityRole="header" style={{ fontFamily: serif, color: c.ink, fontSize: 23 }}>
+            <Text
+              accessibilityRole="header"
+              style={{ fontFamily: uiTokens.fontFamily.sans, color: c.ink, fontSize: 20, fontWeight: '600' }}
+            >
               {title}
             </Text>
             <Pressable

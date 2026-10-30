@@ -1,4 +1,5 @@
-﻿import { expect, test } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test } from '@playwright/test';
 
 test('runs a text diary through the configured local endpoint without a platform estimate', async ({
   page,
@@ -9,7 +10,7 @@ test('runs a text diary through the configured local endpoint without a platform
   await page.getByRole('button', { name: '收进书里', exact: true }).click();
   await expect(page.getByLabel('想留下的话', { exact: true })).toBeHidden();
 
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByRole('button', { name: '本地端点', exact: true }).click();
   await page.getByLabel('直连端点（本机保存）', { exact: true }).fill('http://127.0.0.1:4010/model/v1');
   await page.getByLabel('模型名', { exact: true }).fill('text-protocol-fixture');

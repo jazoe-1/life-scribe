@@ -1,10 +1,11 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test, type Page } from '@playwright/test';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 
 async function connect(page: Page) {
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByLabel('暂停 AI 处理', { exact: true }).check();
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
@@ -71,7 +72,7 @@ test('syncs raw text and photo while AI is paused, recovers an accepted part and
   await panel.getByRole('button', { name: '确认同步范围并保存授权', exact: true }).click();
   await expect(panel.getByTestId('source-sync-counts')).toHaveText('已上传 1 · 等待 1 · 需处理 0');
   await page.reload();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   panel = page.getByTestId('source-sync-panel');
   await panel.getByRole('button', { name: '现在按条件同步', exact: true }).click();
   await expect(panel.getByTestId('source-sync-counts')).toHaveText('已上传 2 · 等待 0 · 需处理 0');
@@ -179,7 +180,7 @@ test('queues a new offline record durably and uploads on reconnection while AI s
   await page.getByLabel('想留下的话', { exact: true }).fill('PRIVATE-OFFLINE-SYNC-断网时留下的一句话。');
   await page.getByRole('button', { name: '收进书里', exact: true }).click();
   await expect(page.getByLabel('想留下的话', { exact: true })).toBeHidden();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   panel = page.getByTestId('source-sync-panel');
   await expect(panel.getByTestId('source-sync-counts')).toHaveText('已上传 0 · 等待 1 · 需处理 0');
   await expect(panel.getByText('以下为授权时保存的说明，联网后可刷新。', { exact: true })).toBeVisible();
@@ -242,7 +243,7 @@ test('reviews conflicting originals without overwriting a locked page and delibe
   await conflict.getByRole('button', { name: '保留本机，暂不合并', exact: true }).click();
   await expect(conflict.getByTestId('source-conflict-resolution')).toContainText('已选择保留本机');
   await page.reload();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await conflict.getByRole('button', { name: '查看双方材料', exact: true }).click();
   await conflict.getByRole('button', { name: '保留两份，另存服务端副本', exact: true }).click();
   await expect(conflict.getByTestId('source-conflict-resolution')).toContainText('已另存服务端副本');
@@ -354,7 +355,7 @@ test('resumes a checked original download after reload and records its replica w
   await expect.poll(() => lost).toBe(true);
   await expect(panel.getByRole('button', { name: '现在按条件同步', exact: true })).toBeEnabled();
   await page.reload();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   panel = page.getByTestId('source-sync-panel');
   await panel.getByRole('button', { name: '现在按条件同步', exact: true }).click();
   await expect(panel.getByTestId('source-pull-counts')).toHaveText('已取回 1 · 下载中 0 · 待核对 0');

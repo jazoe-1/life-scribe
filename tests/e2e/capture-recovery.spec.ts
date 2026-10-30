@@ -1,4 +1,5 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 async function library(page: Page) {
@@ -30,7 +31,7 @@ async function library(page: Page) {
   });
 }
 async function backup(page: Page) {
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: '导出完整备份', exact: true }).click();
   return JSON.parse(await readFile((await (await downloading).path())!, 'utf8'));

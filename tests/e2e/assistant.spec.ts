@@ -1,3 +1,4 @@
+import { openSettings } from './navigation';
 import { expect, test } from '@playwright/test';
 
 test('previews a packaging assistant action before explicit confirmation', async ({ page }, testInfo) => {
@@ -5,7 +6,7 @@ test('previews a packaging assistant action before explicit confirmation', async
   if (testInfo.project.name === 'mobile-web') {
     await page.getByRole('button', { name: '我的', exact: true }).click();
     await page.getByRole('button', { name: '打开偏好设置', exact: true }).click();
-  } else await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  } else await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   if (testInfo.project.name === 'mobile-web') {

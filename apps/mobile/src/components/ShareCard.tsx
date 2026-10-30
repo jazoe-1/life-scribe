@@ -108,7 +108,7 @@ export const ShareCard = forwardRef<
         />
         <Path d="M80 100h920" stroke="#dce3d3" strokeWidth={2} />
         <SvgText x={80} y={80} fill="#70816d" fontSize={22} letterSpacing={5}>
-          生平 · LIFE SCRIBE
+          生平
         </SvgText>
         {title.map((line, index) => (
           <SvgText

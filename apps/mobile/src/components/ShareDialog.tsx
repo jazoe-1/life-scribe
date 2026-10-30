@@ -451,10 +451,10 @@ export function ShareDialog({
         ))}
       </View>
       <Hint>{levels.find((item) => item.value === draft.level)!.description}</Hint>
-      <Hint>Changing the level or excerpt clears the existing candidate and requires a new check.</Hint>
+      <Hint>调整隐去程度或摘录后，现有结果会清空，需要重新检查。</Hint>
       <View style={{ flexDirection: width >= 950 ? 'row' : 'column', gap: 20 }}>
         <View style={{ flex: 1, gap: 12, padding: 16, backgroundColor: c.pale, borderRadius: 8 }}>
-          <Text style={{ color: c.ink, fontFamily: serif, fontSize: 20 }}>Private excerpt</Text>
+          <Text style={{ color: c.ink, fontFamily: serif, fontSize: 20 }}>隐私摘录</Text>
           <Text style={{ color: c.muted }}>{share.originalTitle}</Text>
           <Text
             selectable
@@ -645,7 +645,7 @@ export function ShareDialog({
       </View>
       <View style={{ gap: 10, padding: 16, borderWidth: 1, borderColor: c.line, borderRadius: 8 }}>
         <Text style={{ color: c.ink, fontSize: 18, fontFamily: serif }}>瀵勫叆浜洪棿</Text>
-        <Hint>Submit this copy for community review; it will only appear after approval.</Hint>
+        <Hint>提交这份副本后会进入社区审核，审核通过后才会公开出现。</Hint>
         <View
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}
         >

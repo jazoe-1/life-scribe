@@ -1,10 +1,11 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 
 const previewBaseURL = `http://127.0.0.1:${process.env.PREVIEW_PORT ?? 8082}`;
 
 async function connect(page: Page, label: string) {
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByLabel('暂停 AI 处理', { exact: true }).check();
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
@@ -92,7 +93,7 @@ test('pairs two independent vaults with a matching code, then revokes access wit
     expect(exported.library.evidence[0].text).toContain('PRIVATE-ACCOUNT-');
     expect(JSON.stringify(exported)).not.toMatch(/lsd1\.|lsi1\.|lsr1\./);
     await phone.reload();
-    await phone.getByRole('button', { name: '偏好设置', exact: true }).click();
+    await openSettings(phone);
     await expect(receiving.getByTestId('account-device')).toHaveCount(2);
     const child = panel.getByTestId('account-device').filter({ hasText: '我的新设备' });
     await child.getByRole('button', { name: '撤销这台设备', exact: true }).click();
@@ -159,7 +160,7 @@ test('saves a separate recovery key and confirms the same recovery after an acce
       receiving.getByText('请求已发出；结果未确认时请保留新密钥并重试，不要另建恢复请求。', { exact: true }),
     ).toBeVisible();
     await phone.reload();
-    await phone.getByRole('button', { name: '偏好设置', exact: true }).click();
+    await openSettings(phone);
     await expect(receiving.getByLabel('待启用的恢复密钥', { exact: true })).toHaveValue(nextKey);
     await receiving.getByLabel('我已单独保存新恢复密钥', { exact: true }).check();
     await receiving.getByRole('button', { name: '恢复连接并撤销旧设备', exact: true }).click();

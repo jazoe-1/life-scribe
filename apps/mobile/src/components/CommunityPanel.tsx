@@ -216,7 +216,6 @@ export function CommunityPanel({ library, controller, onOpenShare, notify = () =
   return (
     <View style={{ gap: 18 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>COMMUNITY · 人间</Text>
         <Text style={{ color: c.ink, fontFamily: serif, fontSize: 26 }}>一页一页，慢慢相遇。</Text>
         <Hint>只有共鸣和来信；没有评论区、粉丝数或排行榜。</Hint>
       </View>

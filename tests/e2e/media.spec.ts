@@ -1,4 +1,5 @@
-﻿import { expect, test } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test } from '@playwright/test';
 
 test('one camera shutter commits a private photo without a second confirmation', async ({ page }) => {
   const uploads: string[] = [];
@@ -22,7 +23,7 @@ test('one camera shutter commits a private photo without a second confirmation',
 });
 
 async function connectFixture(page: import('@playwright/test').Page) {
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('偏好已保存');

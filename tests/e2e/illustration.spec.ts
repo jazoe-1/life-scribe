@@ -1,4 +1,5 @@
-﻿import { expect, test } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import jsQR from 'jsqr';
@@ -21,7 +22,7 @@ test('creates a private illustration and exports a separately checked image-only
   await page.getByLabel('想留下的话', { exact: true }).fill('我在窗边留下一盆薄荷，今天又想起海边。');
   await page.getByRole('button', { name: '收进书里', exact: true }).click();
   await expect(page.getByLabel('想留下的话', { exact: true })).toBeHidden();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('偏好已保存');
@@ -51,7 +52,7 @@ test('creates a private illustration and exports a separately checked image-only
     ),
   ).toBe(true);
 
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByRole('button', { name: '制作 PDF / EPUB', exact: true }).click();
   await expect(page.getByLabel('包含原始照片', { exact: true })).not.toBeChecked();
   const bookDownload = page.waitForEvent('download');

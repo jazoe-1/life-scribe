@@ -1,4 +1,6 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { openBasket } from './navigation';
+import { openSettings } from './navigation';
+import { expect, test, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 
 async function setup(page: Page) {
@@ -7,7 +9,7 @@ async function setup(page: Page) {
   await page.getByLabel('想留下的话', { exact: true }).fill('PRIVATE-DISCLOSURE-今天留下窗边的薄荷。');
   await page.getByRole('button', { name: '收进书里', exact: true }).click();
   await expect(page.getByLabel('想留下的话', { exact: true })).toBeHidden();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('偏好已保存');
@@ -48,7 +50,7 @@ test('shows declared model policies before consent and preserves a disclosure re
   expect(sources).toHaveLength(1);
   const submitted = JSON.parse(sources[0]!);
   expect(submitted.authorizedDisclosure).toMatch(/^[a-f0-9]{64}$/);
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: '导出完整备份', exact: true }).click();
   const backup = JSON.parse(await readFile((await (await downloading).path())!, 'utf8'));
@@ -81,7 +83,7 @@ test('stops before source submission if the service disclosure changes after the
   await expect(confirm).toBeEnabled();
   changed = true;
   await confirm.click();
-  await page.getByRole('button', { name: '素材篓', exact: true }).click();
+  await openBasket(page);
   await expect(
     page.getByText('模型服务或数据处理说明已变更，尚未继续调用。请重新查看说明与估算后授权。', {
       exact: true,

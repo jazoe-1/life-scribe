@@ -54,7 +54,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { usePrivateAudio } from './hooks/usePrivateAudio';
 import {
   currentVersion,
-  echoWeekKey,
   findEchoCallback,
   localDate,
   type Evidence,
@@ -312,27 +311,25 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
     }
   }
 
-  const navigation: { id: Tab; label: string; Icon: typeof BookOpen; caption: string }[] = [
-    { id: 'echo', label: '回响', Icon: Sparkles, caption: '先看见过去，再想记录' },
-    { id: 'book', label: '书', Icon: BookOpen, caption: '一页一页，慢慢长大' },
-    { id: 'community', label: '社区', Icon: Users, caption: '陌生人的一页，慢慢相遇' },
-    { id: 'me', label: '我的', Icon: UserRound, caption: '按你的方式记录' },
+  const navigation: { id: Tab; label: string; Icon: typeof BookOpen }[] = [
+    { id: 'echo', label: '回响', Icon: Sparkles },
+    { id: 'book', label: '书', Icon: BookOpen },
+    { id: 'community', label: '社区', Icon: Users },
+    { id: 'me', label: '我的', Icon: UserRound },
   ];
-  const legacyNavigation: { id: Tab; label: string; Icon: typeof BookOpen; caption: string }[] = [
-    { id: 'basket', label: '素材篓', Icon: Archive, caption: '先留下，再整理' },
-    { id: 'settings', label: '偏好设置', Icon: Settings, caption: '设备、AI 与数据' },
+  const legacyNavigation: { id: Tab; label: string; Icon: typeof BookOpen }[] = [
+    { id: 'basket', label: '素材篓', Icon: Archive },
+    { id: 'settings', label: '偏好设置', Icon: Settings },
   ];
   const assistantNavigation = {
     id: 'assistant' as const,
     label: '助手',
     Icon: MessageCircle,
-    caption: '一句话处理，不做陪伴',
   };
   const mailNavigation = {
     id: 'mail' as const,
     label: '邮册',
     Icon: Mail,
-    caption: '寄出的信，和收到的回声',
   };
   const allNavigation = desktop
     ? [
@@ -371,7 +368,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
         opacity: pressed || busy ? 0.5 : 1,
       })}
     >
-      <Icon size={18} color={c.green} />
+      <Icon size={18} color={c.blue} />
       <Text style={{ color: c.ink, fontSize: 13 }}>{label}</Text>
     </Pressable>
   );
@@ -393,14 +390,13 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
           <View
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, marginBottom: 38 }}
           >
-            <Sprout color={c.green} size={29} />
+            <Sprout color={c.blue} size={29} />
             <View>
-              <Text style={{ color: c.ink, fontSize: 27, fontFamily: serif, letterSpacing: 5 }}>生平</Text>
-              <Text style={{ color: c.muted, fontSize: 8, letterSpacing: 3, marginTop: 3 }}>LIFE SCRIBE</Text>
+              <Text style={{ color: c.ink, fontSize: 24, fontWeight: '600', letterSpacing: 2 }}>生平</Text>
             </View>
           </View>
           <View style={{ gap: 5 }}>
-            {desktopNavigation.map(({ id, label, Icon, caption }) =>
+            {desktopNavigation.map(({ id, label, Icon }) =>
               id === 'assistant' ? (
                 <Pressable
                   key={id}
@@ -421,7 +417,6 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                     <Icon color={tab === id ? c.blue : c.muted} size={17} />
                     <Text style={{ color: tab === id ? c.ink : c.muted, fontSize: 13 }}>{label}</Text>
                   </View>
-                  <Text style={{ color: c.muted, fontSize: 10, marginLeft: 27 }}>{caption}</Text>
                 </Pressable>
               ) : (
                 <Pressable
@@ -440,7 +435,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                   }}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-                    <Icon color={tab === id ? c.green : c.muted} size={18} />
+                    <Icon color={tab === id ? c.blue : c.muted} size={18} />
                     <Text
                       style={{
                         color: tab === id ? c.ink : c.muted,
@@ -451,9 +446,6 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                       {label}
                     </Text>
                   </View>
-                  {tab === id && (
-                    <Text style={{ fontSize: 10, color: c.muted, marginLeft: 29 }}>{caption}</Text>
-                  )}
                 </Pressable>
               ),
             )}
@@ -484,9 +476,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
               <LockKeyhole size={13} color={c.muted} />
               <Text style={{ fontSize: 11, color: c.muted }}>这是只属于你的书</Text>
             </View>
-            <Text style={{ fontSize: 11, color: c.muted, lineHeight: 21 }}>
-              {'不用每天写。\n生活会替你积攒下一页。'}
-            </Text>
+            <Text style={{ fontSize: 11, color: c.muted, lineHeight: 21 }}>本机保存</Text>
           </View>
         </View>
       )}
@@ -507,15 +497,12 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
             }}
           >
             <View>
-              <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 2, marginBottom: 8 }}>
-                {desktop ? 'THE PRIVATE LIBRARY' : '生平 · LIFE SCRIBE'}
-              </Text>
               <Text
                 accessibilityRole="header"
                 style={{
                   color: c.ink,
                   fontSize: desktop ? 23 : 26,
-                  fontFamily: desktop ? undefined : serif,
+                  fontFamily: undefined,
                   fontWeight: desktop ? '600' : undefined,
                 }}
               >
@@ -537,28 +524,6 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                 <Text style={{ color: c.surface, fontSize: 13 }}>记下一刻</Text>
               </Button>
             </View>
-          </View>
-        )}
-        {!desktop && (!immersiveEcho || Platform.OS === 'web') && (
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              gap: 12,
-              paddingHorizontal: 22,
-              paddingTop: 8,
-            }}
-          >
-            {legacyNavigation.map(({ id, label }) => (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                onPress={() => selectTab(id)}
-              >
-                <Text style={{ color: c.muted, fontSize: 10 }}>{label}</Text>
-              </Pressable>
-            ))}
           </View>
         )}
         {notice ? (
@@ -619,6 +584,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
               library={library}
               controller={controller}
               onSettings={() => selectTab('settings')}
+              onBasket={() => selectTab('basket')}
               onAssistant={() => (desktop ? selectTab('assistant') : setDialog('assistant'))}
               notify={setNotice}
             />
@@ -627,60 +593,41 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
           {tab === 'book' && (
             <>
               {!desktop && (
-                <View style={{ gap: 14 }}>
-                  <View style={{ flexDirection: 'row', gap: 14, alignItems: 'stretch' }}>
+                <View style={{ gap: 12 }}>
+                  <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
                     <View
                       style={{
-                        width: 108,
-                        minHeight: 146,
-                        borderRadius: 12,
-                        backgroundColor: c.green,
-                        padding: 14,
+                        width: 96,
+                        height: 128,
+                        borderRadius: 8,
+                        backgroundColor: '#FAF8F3',
+                        borderWidth: 1,
+                        borderColor: '#E8E1D5',
+                        padding: 12,
                         justifyContent: 'space-between',
                       }}
                     >
-                      <Text style={{ color: '#FFFFFFB8', fontSize: 9, letterSpacing: 1.5 }}>LIFE SCRIBE</Text>
-                      <Text style={{ color: '#FFFFFF', fontFamily: serif, fontSize: 20, lineHeight: 28 }}>
-                        第一卷
+                      <Text style={{ color: '#8A8378', fontSize: 9, letterSpacing: 1.5 }}>生平</Text>
+                      <Text
+                        style={{ color: '#2B2B2B', fontFamily: serif, fontSize: 17, lineHeight: 22 }}
+                        numberOfLines={3}
+                      >
+                        {library.settings.bookTitle}
                       </Text>
-                      <Text style={{ color: '#FFFFFFB8', fontSize: 9 }}>{new Date().getFullYear()}</Text>
+                      <Text style={{ color: '#8A8378', fontSize: 9 }}>{new Date().getFullYear()}</Text>
                     </View>
                     <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
-                      <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 1.5 }}>
-                        你的生活，正在成书
+                      <Text style={{ color: c.ink, fontSize: 18, fontWeight: '600' }}>
+                        {library.settings.bookTitle}
                       </Text>
-                      <Text style={{ color: c.ink, fontFamily: serif, fontSize: 22, lineHeight: 31 }}>
-                        第一卷
-                      </Text>
-                      <Text style={{ color: c.muted, fontSize: 12, lineHeight: 19 }}>
-                        {pages.length ? `已经留下 ${pages.length} 页记忆` : '写下第一句，故事从这里开始'}
-                      </Text>
+                      {library.bookStats.show && (
+                        <Text style={{ color: c.muted, fontSize: 13 }}>
+                          {pages.length} 页 · {new Set(pages.map((item) => item.date)).size} 天 ·{' '}
+                          {Math.max(1, Math.ceil(pages.length / 7))} 章
+                        </Text>
+                      )}
                     </View>
                   </View>
-                  {library.bookStats.show && (
-                    <View style={{ flexDirection: 'row', gap: 8 }}>
-                      {[
-                        ['页数', `${pages.length}`],
-                        ['素材', `${library.evidence.length}`],
-                        ['章节', `${Math.max(1, pages.length ? Math.ceil(pages.length / 7) : 1)}`],
-                      ].map(([label, value]) => (
-                        <View
-                          key={label}
-                          style={{
-                            flex: 1,
-                            backgroundColor: c.surface,
-                            borderRadius: 12,
-                            paddingVertical: 12,
-                            paddingHorizontal: 10,
-                            gap: 4,
-                          }}
-                        >
-                          <Text style={{ color: c.muted, fontSize: 10 }}>{label}</Text>
-                          <Text style={{ color: c.ink, fontFamily: serif, fontSize: 20 }}>{value}</Text>
-                        </View>
-                      ))}
-                    </View>
-                  )}
                 </View>
               )}
               <View style={{ flexDirection: desktop ? 'row' : 'column', gap: 30 }}>
@@ -694,38 +641,34 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                         paddingBottom: 8,
                       }}
                     >
-                      <View style={{ width: 190, gap: 10 }}>
+                      <View style={{ width: 112, gap: 10 }}>
                         <View
                           style={{
-                            width: 176,
-                            height: 232,
+                            width: 96,
+                            height: 128,
                             borderRadius: 8,
-                            backgroundColor: '#F1E7D2',
-                            padding: 18,
+                            backgroundColor: '#FAF8F3',
+                            borderWidth: 1,
+                            borderColor: '#E8E1D5',
+                            padding: 12,
                             justifyContent: 'space-between',
-                            shadowColor: '#1D1D1F',
-                            shadowOpacity: 0.12,
-                            shadowRadius: 16,
-                            shadowOffset: { width: 0, height: 8 },
-                            elevation: 4,
                           }}
                         >
-                          <Text style={{ color: '#9D8E76', fontSize: 9, letterSpacing: 2 }}>
-                            LIFE · SCRIBE
+                          <Text style={{ color: '#8A8378', fontSize: 9, letterSpacing: 1.5 }}>生平</Text>
+                          <Text
+                            style={{ color: '#2B2B2B', fontFamily: serif, fontSize: 17, lineHeight: 22 }}
+                            numberOfLines={3}
+                          >
+                            {library.settings.bookTitle}
                           </Text>
-                          <Text style={{ color: '#2A2A2A', fontFamily: serif, fontSize: 24, lineHeight: 29 }}>
-                            {'未\n命\n名\n自\n传'}
-                          </Text>
-                          <Text style={{ color: '#9D8E76', fontSize: 9, letterSpacing: 1.5 }}>
-                            VOL. 01 · 2026
-                          </Text>
+                          <Text style={{ color: '#8A8378', fontSize: 9 }}>{new Date().getFullYear()}</Text>
                         </View>
                         {library.bookStats.show && (
                           <View style={{ flexDirection: 'row', gap: 6 }}>
                             {[
-                              ['42', '页'],
-                              ['128', '天'],
-                              ['6', '章'],
+                              [`${pages.length}`, '页'],
+                              [`${new Set(pages.map((item) => item.date)).size}`, '天'],
+                              [`${Math.max(1, Math.ceil(pages.length / 7))}`, '章'],
                             ].map(([value, label]) => (
                               <View
                                 key={label}
@@ -748,46 +691,41 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                       <View
                         style={{
                           flex: 1,
-                          minHeight: 232,
-                          justifyContent: 'space-between',
-                          gap: 14,
+                          minHeight: 128,
+                          gap: 12,
                           paddingTop: 4,
                         }}
                       >
                         <View style={{ gap: 8 }}>
-                          <Text style={{ color: c.muted, fontSize: 10, letterSpacing: 1.5 }}>
-                            第一卷 · 2026
-                          </Text>
-                          <Text style={{ color: c.ink, fontSize: 24, fontWeight: '600' }}>未命名自传</Text>
-                          <Text style={{ color: c.muted, fontSize: 11, lineHeight: 18 }}>
-                            每一段生活，都有自己的位置。
+                          <Text style={{ color: c.ink, fontSize: 20, fontWeight: '600' }}>目录</Text>
+                          <Text style={{ color: c.muted, fontSize: 12 }}>
+                            {pages.length ? `${pages.length} 页 · 最近记录` : '还没有页'}
                           </Text>
                         </View>
                         <View style={{ gap: 0, borderTopWidth: 1, borderColor: c.line }}>
-                          {[
-                            '第一章 · 夏天',
-                            '第二章 · 秋天',
-                            '双面画像 · 十月',
-                            '平行卷 · 没有发生的人生',
-                          ].map((label, index) => (
+                          {pages.slice(0, 3).map((item) => (
                             <View
-                              key={label}
+                              key={item.id}
                               style={{
                                 flexDirection: 'row',
                                 justifyContent: 'space-between',
-                                paddingVertical: 12,
+                                paddingVertical: 8,
                                 borderBottomWidth: 1,
                                 borderColor: c.line,
                               }}
                             >
-                              <Text style={{ color: c.ink, fontSize: 12 }}>{label}</Text>
-                              <Text style={{ color: c.muted, fontSize: 11 }}>
-                                {index < 2 ? `${index ? 18 : 12} 页` : '›'}
+                              <Text style={{ color: c.ink, fontSize: 12 }} numberOfLines={1}>
+                                {item.date.slice(5)} · {currentVersion(item).title}
                               </Text>
+                              <Text style={{ color: c.muted, fontSize: 11 }}>›</Text>
                             </View>
                           ))}
+                          {!pages.length && (
+                            <Text style={{ color: c.muted, fontSize: 12, paddingVertical: 10 }}>
+                              还没有页
+                            </Text>
+                          )}
                         </View>
-                        <Text style={{ color: c.muted, fontSize: 10 }}>书是结果，不是任务。慢慢来。</Text>
                       </View>
                     </View>
                   )}
@@ -795,7 +733,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                     style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
                   >
                     <View>
-                      <Text style={{ color: c.muted, fontSize: 12 }}>正在续写 · 第一卷</Text>
+                      <Text style={{ color: c.muted, fontSize: 12 }}>最近页</Text>
                       <Text style={{ color: c.ink, fontSize: 19, fontFamily: serif, marginTop: 8 }}>
                         {library.settings.bookTitle}
                       </Text>
@@ -803,7 +741,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                     <View style={{ alignItems: 'flex-end', gap: 4 }}>
                       {library.bookStats.show && (
                         <Text style={{ color: c.muted, fontSize: 11 }}>
-                          {pages.length ? `${pages.length} 页记忆` : '故事从这里开始'}
+                          {pages.length ? `${pages.length} 页` : '还没有页'}
                         </Text>
                       )}
                       <IconButton
@@ -982,11 +920,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                       </View>
                     </View>
                   ) : (
-                    <EmptyBook
-                      title={library.settings.bookTitle}
-                      onCapture={() => setDialog('capture')}
-                      onSample={() => setDialog('sample')}
-                    />
+                    <EmptyBook title={library.settings.bookTitle} onCapture={() => setDialog('capture')} />
                   )}
                   {page && (
                     <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
@@ -1136,9 +1070,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                 {quickAction(Camera, '拍一张', () => setDialog('camera'))}
                 {quickAction(Mic, '说几句', () => setDialog('record'))}
               </View>
-              <Text style={{ color: c.muted, fontSize: 10, textAlign: 'center', letterSpacing: 1 }}>
-                你负责生活，故事慢慢长大。
-              </Text>
+              <Text style={{ color: c.muted, fontSize: 10, textAlign: 'center' }}>本机保存</Text>
             </>
           )}
           {tab === 'basket' && (
@@ -1230,7 +1162,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                 >
                   <Archive color={c.muted} size={30} />
                   <Hint>还没有素材。先留下一句话就好。</Hint>
-                  <Button onPress={() => setDialog('capture')}>写下第一句</Button>
+                  <Button onPress={() => setDialog('capture')}>记一句</Button>
                 </View>
               ) : (
                 [...library.evidence].reverse().map((item) => (
@@ -1302,9 +1234,9 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                 onPress={() => selectTab(id)}
                 style={{ flex: 1, alignItems: 'center', paddingTop: 13, gap: 6 }}
               >
-                <Icon color={immersiveEcho ? '#FFFFFF' : tab === id ? c.green : c.muted} size={20} />
+                <Icon color={immersiveEcho ? '#FFFFFF' : tab === id ? c.blue : c.muted} size={20} />
                 <Text
-                  style={{ color: immersiveEcho ? '#FFFFFF' : tab === id ? c.green : c.muted, fontSize: 10 }}
+                  style={{ color: immersiveEcho ? '#FFFFFF' : tab === id ? c.blue : c.muted, fontSize: 10 }}
                 >
                   {label}
                 </Text>
@@ -1512,30 +1444,12 @@ function EchoHome({
   const version = page ? currentVersion(page) : undefined;
   const callback = page ? findEchoCallback(pages, page.id) : undefined;
   const callbackPage = callback ? pages.find((item) => item.id === callback.pageId) : undefined;
-  const saved = page ? library.opening.savedPageIds.includes(page.id) : false;
-  const weekly = library.opening.weeklyShown.find((entry) => entry.week === echoWeekKey());
-  const weeklyRemaining = Math.max(library.opening.weeklyLimit - (weekly?.pageIds.length ?? 0), 0);
   const quotes = version?.statements.map((item) => item.text).filter(Boolean) ?? [];
   const source = page ? library.evidence.find((item) => page.evidenceIds.includes(item.id)) : undefined;
   const quote = library.opening.quote || (quotes.length ? quotes[quoteIndex % quotes.length] : '');
   const rotatePage = () => {
     void controller.refreshOpening();
     setQuoteIndex(0);
-  };
-  const rotateQuote = () => {
-    if (!page || !quotes.length) return;
-    const next = quotes[(quoteIndex + 1) % quotes.length]!;
-    setQuoteIndex((value) => value + 1);
-    void controller.setOpening(page.id, next, version?.source === 'ai' ? 'ai' : 'user');
-  };
-  const saveCurrent = () => {
-    if (page) void controller.saveEcho(page.id);
-  };
-  const ignoreCurrent = () => {
-    if (page) void controller.ignoreEcho(page.id).then(() => controller.refreshOpening());
-  };
-  const restoreIgnored = () => {
-    void controller.restoreEcho().then(() => controller.refreshOpening());
   };
   if (immersive) {
     return (
@@ -1568,12 +1482,6 @@ function EchoHome({
             alignItems: 'center',
           }}
         >
-          <View style={{ gap: 5 }}>
-            <Text style={{ color: '#FFFFFFB8', fontSize: 11, letterSpacing: 2 }}>回响 · OPENING</Text>
-            <Text style={{ color: '#FFFFFFE6', fontFamily: serif, fontSize: 18 }}>
-              先看见过去，再想记录。
-            </Text>
-          </View>
           <IconButton
             label={Platform.OS === 'web' ? '快速记录' : '记下一刻'}
             onPress={onCapture}
@@ -1591,37 +1499,27 @@ function EchoHome({
         </View>
         <View style={{ position: 'absolute', left: 22, right: 22, bottom: 104, gap: 14 }}>
           <Text style={{ color: '#FFFFFFB8', fontSize: 11 }}>
-            {page && version ? `${prettyDate(page.date)} · ${version.title}` : '你的私书'}
+            {page && version ? `${prettyDate(page.date)} · ${version.title}` : '还没有页'}
           </Text>
           <Text style={{ color: '#FFFFFF', fontFamily: serif, fontSize: 29, lineHeight: 43 }}>
-            {quote || '这是你以后会看到的样子。'}
+            {quote || '还没有页'}
           </Text>
           <Text style={{ color: '#FFFFFFB8', fontSize: 12 }}>
             {page
               ? library.opening.quoteSource === 'ai'
                 ? 'AI 整理'
                 : '来自你留下的原话'
-              : '从一句话、一张照片或一段声音开始'}
+              : '记下一句，或放入一张照片'}
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {page ? (
               <Button onPress={() => onOpen(page.id)}>翻开这一页</Button>
             ) : (
-              <Button onPress={onCapture}>写下第一句</Button>
+              <Button onPress={onCapture}>记一句</Button>
             )}
             <Button variant="secondary" onPress={rotatePage}>
               换一页
             </Button>
-            {page && quotes.length > 1 && (
-              <Button variant="quiet" onPress={rotateQuote}>
-                换一句
-              </Button>
-            )}
-            {page && (
-              <Button variant="quiet" onPress={saveCurrent}>
-                {saved ? '已收藏' : '收藏回响'}
-              </Button>
-            )}
           </View>
         </View>
       </View>
@@ -1630,9 +1528,6 @@ function EchoHome({
   return (
     <View style={{ gap: 22 }}>
       <View style={{ gap: 8 }}>
-        <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>回响 · OPENING</Text>
-        <Text style={{ color: c.ink, fontFamily: serif, fontSize: 28 }}>先看见过去，再想记录。</Text>
-        <Hint>随机翻到你曾经留下的一页。本周还可翻 {weeklyRemaining} 次。</Hint>
         {library.opening.savedPageIds.length > 0 && (
           <Button variant="quiet" onPress={() => void controller.openSavedEcho()}>
             打开收藏的回响（{library.opening.savedPageIds.length}）
@@ -1678,7 +1573,7 @@ function EchoHome({
                   {prettyDate(page.date)} · {version.title}
                 </Text>
                 <Text style={{ color: '#FFFFFF', fontFamily: serif, fontSize: 30, lineHeight: 43 }}>
-                  {quote || '这一页还在等你回来看。'}
+                  {quote || '还没有页'}
                 </Text>
                 <Text style={{ color: '#FFFFFFB8', fontSize: 12 }}>
                   {library.opening.quoteSource === 'ai' ? 'AI 整理' : '来自你留下的原话'}
@@ -1688,16 +1583,8 @@ function EchoHome({
                   <Button variant="secondary" onPress={rotatePage}>
                     换一页
                   </Button>
-                  {quotes.length > 1 && (
-                    <Button variant="quiet" onPress={rotateQuote}>
-                      换一句
-                    </Button>
-                  )}
-                  <Button variant="quiet" onPress={saveCurrent}>
-                    {saved ? '已收藏' : '收藏回响'}
-                  </Button>
-                  <Button variant="quiet" onPress={ignoreCurrent}>
-                    忽略这页
+                  <Button variant="quiet" onPress={rotatePage}>
+                    更多
                   </Button>
                 </View>
               </View>
@@ -1710,7 +1597,7 @@ function EchoHome({
                 {prettyDate(page.date)} · {version.title}
               </Text>
               <Text style={{ color: c.ink, fontFamily: serif, fontSize: 23, lineHeight: 37 }}>
-                {quote || '这一页还在等你回来看。'}
+                {quote || '还没有页'}
               </Text>
               <Hint>
                 {quote
@@ -1719,23 +1606,15 @@ function EchoHome({
                     : library.opening.quoteSource === 'public-domain'
                       ? '公版配文'
                       : '来自你当时写下的原话'
-                  : '这是你以后会看到的样子。'}
+                  : '原话'}
               </Hint>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                 <Button onPress={() => onOpen(page.id)}>翻开这一页</Button>
                 <Button variant="secondary" onPress={rotatePage}>
                   换一页
                 </Button>
-                {quotes.length > 1 && (
-                  <Button variant="quiet" onPress={rotateQuote}>
-                    换一句
-                  </Button>
-                )}
-                <Button variant="quiet" onPress={saveCurrent}>
-                  {saved ? '已收藏' : '收藏回响'}
-                </Button>
-                <Button variant="quiet" onPress={ignoreCurrent}>
-                  忽略这页
+                <Button variant="quiet" onPress={rotatePage}>
+                  更多
                 </Button>
               </View>
             </View>
@@ -1754,21 +1633,12 @@ function EchoHome({
             gap: 15,
           }}
         >
-          <Sparkles color={desktop ? '#FFFFFFB8' : c.green} size={28} />
-          <Text style={{ color: desktop ? '#FFFFFF' : c.ink, fontFamily: serif, fontSize: 22 }}>
-            这是你以后会看到的样子。
-          </Text>
-          <Text style={{ color: desktop ? '#FFFFFFB8' : c.muted, fontSize: 13, lineHeight: 22 }}>
-            从一句话、一张照片或一段声音开始。你不用每天记录。
+          <Text style={{ color: desktop ? '#FFFFFF' : c.ink, fontSize: 18, fontWeight: '600' }}>
+            还没有页
           </Text>
           <Button style={{ alignSelf: 'flex-start' }} onPress={onCapture}>
-            写下第一句
+            记一句
           </Button>
-          {library.opening.ignoredPageIds.length > 0 && (
-            <Button variant="secondary" onPress={restoreIgnored}>
-              恢复忽略的旧页
-            </Button>
-          )}
         </View>
       )}
       {callback && callbackPage ? (
@@ -1820,7 +1690,6 @@ function CommunityHome({
     <View style={{ gap: 22 }}>
       <CommunityPanel library={library} controller={controller} onOpenShare={onOpenShare} notify={notify} />
       <View style={{ gap: 8 }}>
-        <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>COMMUNITY · 人间</Text>
         <Text style={{ color: c.ink, fontFamily: serif, fontSize: 28 }}>陌生人的一页。</Text>
         <Hint>没有评论、粉丝或排行榜，只有共鸣和一封信。</Hint>
       </View>
@@ -1942,8 +1811,7 @@ function MailHome({ library, controller }: { library: Library; controller: BookC
   return (
     <View style={{ maxWidth: 860, gap: 24 }}>
       <View style={{ gap: 8 }}>
-        <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>MAILBOX · 邮册</Text>
-        <Text style={{ color: c.ink, fontSize: 30, fontWeight: '600' }}>寄出的信，和收到的回声。</Text>
+        <Text style={{ color: c.ink, fontSize: 30, fontWeight: '600' }}>邮册</Text>
         <Hint>一页一段通信。信件只留在你的私书里，不公开展示。</Hint>
       </View>
       <View
@@ -2022,12 +1890,14 @@ function MeHome({
   library,
   controller,
   onSettings,
+  onBasket,
   onAssistant,
   notify,
 }: {
   library: Library;
   controller: BookController;
   onSettings: () => void;
+  onBasket: () => void;
   onAssistant: () => void;
   notify: (text: string) => void;
 }) {
@@ -2084,7 +1954,6 @@ function MeHome({
   return (
     <View style={{ gap: 20 }}>
       <View style={{ gap: 8 }}>
-        <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>MY · 你的控制台</Text>
         <Text style={{ color: c.ink, fontFamily: serif, fontSize: 28 }}>你决定怎么讲。</Text>
         <Hint>讲法、记忆、AI 和隐私，都可以随时收回。</Hint>
       </View>
@@ -2220,7 +2089,7 @@ function MeHome({
           gap: 14,
         }}
       >
-        <Text style={{ color: c.ink, fontFamily: serif, fontSize: 20 }}>Prompt compiler</Text>
+        <Text style={{ color: c.ink, fontFamily: serif, fontSize: 20 }}>整理规则</Text>
         <Hint>
           Compile a reproducible prompt with the selected packaging, confirmed memories, safety rules, and a
           stable template version.
@@ -2368,6 +2237,10 @@ function MeHome({
         <Button variant="secondary" onPress={onSettings}>
           <SlidersHorizontal size={15} color={c.green} />
           <Text style={{ color: c.ink, fontSize: 13 }}>打开偏好设置</Text>
+        </Button>
+        <Button variant="quiet" onPress={onBasket}>
+          <Archive size={15} color={c.muted} />
+          <Text style={{ color: c.muted, fontSize: 13 }}>打开素材篓</Text>
         </Button>
       </View>
     </View>
@@ -2527,7 +2400,6 @@ function AssistantPage({ controller, library }: { controller: BookController; li
   return (
     <View style={{ maxWidth: 820, gap: 22 }}>
       <View style={{ gap: 8 }}>
-        <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>ASSISTANT · 正常助手</Text>
         <Text style={{ color: c.ink, fontFamily: serif, fontSize: 30 }}>告诉我，要怎么处理这一页。</Text>
         <Hint>生成、修改、包装、查找和分享都可以直接说。它做事，不陪伴。</Hint>
       </View>
@@ -2610,15 +2482,7 @@ function prettyDate(date: string) {
   return `${parts[0]} 年 ${Number(parts[1])} 月 ${Number(parts[2])} 日`;
 }
 
-function EmptyBook({
-  title,
-  onCapture,
-  onSample,
-}: {
-  title: string;
-  onCapture: () => void;
-  onSample: () => void;
-}) {
+function EmptyBook({ title, onCapture }: { title: string; onCapture: () => void }) {
   const c = usePalette();
   return (
     <View
@@ -2656,21 +2520,17 @@ function EmptyBook({
           <Text numberOfLines={1} style={{ fontSize: 9, color: '#5e7456' }}>
             {title}
           </Text>
-          <Text style={{ fontSize: 6, color: '#7b8e70', letterSpacing: 2 }}>A LIFE, IN PAGES</Text>
+          <Text style={{ fontSize: 6, color: '#7b8e70', letterSpacing: 2 }}>生平</Text>
         </View>
       </View>
       <View style={{ gap: 12, alignItems: 'center' }}>
-        <Text style={{ fontFamily: serif, fontSize: 24, color: c.ink }}>把日子，慢慢写成一本书。</Text>
+        <Text style={{ fontFamily: serif, fontSize: 24, color: c.ink }}>还没有页</Text>
         <Text style={{ color: c.muted, fontSize: 13, lineHeight: 25, textAlign: 'center' }}>
-          一句话、一张照片，或一段没讲完的心事。{`\n`}从你想留下的这一刻开始。
+          记下一句，或放入一张照片。
         </Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button onPress={onCapture}>写下第一句</Button>
-        <Button onPress={onSample} variant="quiet">
-          <Text style={{ color: c.muted, fontSize: 13 }}>读一页示例</Text>
-          <ArrowUpRight size={13} color={c.muted} />
-        </Button>
+        <Button onPress={onCapture}>记一句</Button>
       </View>
     </View>
   );

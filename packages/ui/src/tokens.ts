@@ -50,7 +50,7 @@ export const palettes = {
   },
 } as const;
 
-export type Palette = typeof palettes.paper;
+export type Palette = (typeof palettes)[keyof typeof palettes];
 
 export const serif = Platform.select({
   ios: 'Georgia',

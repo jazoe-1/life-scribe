@@ -1,4 +1,6 @@
-﻿import { createHash, randomUUID } from 'node:crypto';
+import { openBasket } from './navigation';
+import { openSettings } from './navigation';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
@@ -25,19 +27,19 @@ test('keeps an offline billing review, reconciles it through operator permission
   await page.getByLabel('想留下的话', { exact: true }).fill(words);
   await page.getByRole('button', { name: '收进书里', exact: true }).click();
   await expect(page.getByLabel('想留下的话', { exact: true })).toBeHidden();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('偏好已保存');
   await page.getByRole('button', { name: '书', exact: true }).click();
   await page.getByRole('button', { name: '整理这一页', exact: true }).click();
   await page.getByRole('button', { name: '确认整理文字', exact: true }).click();
-  await page.getByRole('button', { name: '素材篓', exact: true }).click();
+  await openBasket(page);
   await expect(
     page.getByText('模型没有返回完整用量，费用待核对，暂未自动重试。', { exact: true }),
   ).toBeVisible();
   expect(jobs).toHaveLength(1);
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   const row = page.getByTestId('billing-record').filter({ hasText: '费用待确认' });
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: '查看费用明细', exact: true }).click();
@@ -53,7 +55,7 @@ test('keeps an offline billing review, reconciles it through operator permission
   await expect(page.getByText('发送尚未确认的核对申请', { exact: true })).toBeVisible();
   await context.setOffline(false);
   await page.reload();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await expect(page.getByText('请核对这次响应缺少用量的费用。', { exact: true })).toBeVisible();
   expect(reviews).toHaveLength(1); // Opening/recovering never submits a new review on its own.
   let loseReply = true;
@@ -69,7 +71,7 @@ test('keeps an offline billing review, reconciles it through operator permission
     page.getByText('暂时无法连接费用服务；已保存的费用记录和核对申请仍在本机。', { exact: true }).first(),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByRole('button', { name: '重发核对申请', exact: true }).click();
   // The mobile layout can finish the request before its billing card rerenders;
   // a refresh makes the server acknowledgement explicit in both layouts.

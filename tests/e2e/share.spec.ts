@@ -1,4 +1,5 @@
-﻿import { expect, test } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import jsQR from 'jsqr';
@@ -25,7 +26,7 @@ async function prepare(page: import('@playwright/test').Page, photo = false) {
     });
     await expect(page.getByLabel('你的原始照片，仅自己可见')).toBeVisible();
   }
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('偏好已保存');

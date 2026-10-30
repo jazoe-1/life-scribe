@@ -1,4 +1,6 @@
-﻿import { expect, test } from '@playwright/test';
+import { openBasket } from './navigation';
+import { openSettings } from './navigation';
+import { expect, test } from '@playwright/test';
 import { readFile, mkdir } from 'node:fs/promises';
 
 test('records offline, survives reload, keeps human versions and exports the complete source', async ({
@@ -8,9 +10,9 @@ test('records offline, survives reload, keeps human versions and exports the com
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByText('先看见过去，再想记录。')).toBeVisible();
+  await expect(page.getByText('还没有页').first()).toBeVisible();
   await context.setOffline(true);
-  await page.getByRole('button', { name: '写下第一句', exact: true }).click();
+  await page.getByRole('button', { name: '记一句', exact: true }).click();
   await page.getByLabel('想留下的话').fill('今天搬家，留下了那盆薄荷。');
   await page.getByRole('button', { name: '收进书里', exact: true }).click();
   await expect(page.getByLabel('想留下的话')).toBeHidden();
@@ -33,7 +35,7 @@ test('records offline, survives reload, keeps human versions and exports the com
   await page.getByRole('button', { name: '关闭', exact: true }).click();
   await mkdir('.work', { recursive: true });
   await page.screenshot({ path: `.work/preview-${testInfo.project.name}.png`, fullPage: true });
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: '导出完整备份', exact: true }).click();
   const download = await downloadPromise;
@@ -52,7 +54,7 @@ test('can explicitly discard an active recording without creating a source', asy
   await expect(page.getByRole('button', { name: '结束并保存', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '放弃录音并关闭', exact: true }).click();
   await expect(page.getByRole('heading', { name: '说给以后的自己', exact: true })).not.toBeVisible();
-  await page.getByRole('button', { name: '素材篓', exact: true }).click();
+  await openBasket(page);
   await expect(page.getByText('还没有素材。先留下一句话就好。', { exact: true })).toBeVisible();
 });
 
@@ -94,12 +96,12 @@ test('imports a real image and removes its dependent private page', async ({ pag
   await expect(page.getByLabel('你的原始照片，仅自己可见')).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('你的原始照片，仅自己可见')).toBeVisible();
-  await page.getByRole('button', { name: '素材篓', exact: true }).click();
+  await openBasket(page);
   await page.getByRole('button', { name: '删除这份素材', exact: true }).click();
   await page.getByRole('button', { name: '确认移除', exact: true }).click();
   await expect(page.getByText('还没有素材。先留下一句话就好。')).toBeVisible();
   await page.getByRole('button', { name: '书', exact: true }).click();
-  await expect(page.getByText('把日子，慢慢写成一本书。')).toBeVisible();
+  await expect(page.getByText('还没有页').first()).toBeVisible();
 });
 
 test('keeps later interpretation separate and restores reading preferences', async ({ page }) => {
@@ -115,14 +117,14 @@ test('keeps later interpretation separate and restores reading preferences', asy
   await expect(page.getByText('去山里走了一天。', { exact: true })).toBeVisible();
   await expect(page.getByText('原来那就是我开始喜欢徒步的时候。', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('2024 年 6 月 15 日', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('书名', { exact: true }).fill('山里的日子');
   await page.getByRole('button', { name: '大一点', exact: true }).click();
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('偏好已保存');
   await page.reload();
   await page.getByRole('button', { name: '书', exact: true }).click();
-  await expect(page.getByText('山里的日子', { exact: true })).toBeVisible();
+  await expect(page.getByText('山里的日子', { exact: true }).first()).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(overflow).toBe(false);
 });
@@ -132,10 +134,10 @@ test('restores an exported private book on a new installation and clears local c
   browser,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '写下第一句', exact: true }).click();
+  await page.getByRole('button', { name: '记一句', exact: true }).click();
   await page.getByLabel('想留下的话').fill('这是一段准备备份的原话。');
   await page.getByRole('button', { name: '收进书里', exact: true }).click();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   const downloaded = page.waitForEvent('download');
   await page.getByRole('button', { name: '导出完整备份', exact: true }).click();
   const backup = await downloaded;
@@ -144,7 +146,7 @@ test('restores an exported private book on a new installation and clears local c
   try {
     const restored = await newInstallation.newPage();
     await restored.goto(page.url());
-    await restored.getByRole('button', { name: '偏好设置', exact: true }).click();
+    await openSettings(restored);
     const chooser = restored.waitForEvent('filechooser');
     await restored.getByRole('button', { name: '恢复完整备份', exact: true }).click();
     await (await chooser).setFiles({ name: 'my-book.json', mimeType: 'application/json', buffer: bytes });
@@ -158,12 +160,12 @@ test('restores an exported private book on a new installation and clears local c
   await page.getByRole('button', { name: '清空这本私书', exact: true }).click();
   await page.getByRole('button', { name: '确认清空私书', exact: true }).click();
   await page.getByRole('button', { name: '书', exact: true }).click();
-  await expect(page.getByText('把日子，慢慢写成一本书。')).toBeVisible();
+  await expect(page.getByText('还没有页').first()).toBeVisible();
 });
 
 test('does not let a second tab silently overwrite the open private book', async ({ page, context }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: '写下第一句', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '记一句', exact: true })).toBeVisible();
   const secondTab = await context.newPage();
   await secondTab.goto('/');
   await expect(
@@ -214,7 +216,7 @@ test('records browser audio, persists the actual media and plays it after reload
     .toBe(true);
   const pause = page.getByRole('button', { name: '暂停原录音', exact: true });
   if (await pause.isVisible()) await pause.click();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: '导出完整备份', exact: true }).click();
   const backup = JSON.parse(await readFile((await (await downloading).path())!, 'utf8'));
@@ -268,6 +270,6 @@ test('reports a playback refusal and safely handles a pending play cancelled by 
   await expect(page.getByText('原声暂时无法播放，可重试；原文件仍保留。', { exact: true })).toBeHidden();
   await play.click();
   await page.getByRole('button', { name: '暂停原录音', exact: true }).click();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   expect(errors).toEqual([]);
 });

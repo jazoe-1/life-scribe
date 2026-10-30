@@ -1,4 +1,5 @@
-﻿import { expect, test } from '@playwright/test';
+import { openSettings } from './navigation';
+import { expect, test } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 import { strFromU8, unzipSync } from 'fflate';
 
@@ -28,7 +29,7 @@ test('reviews a monthly portrait with source quotes, remembers a correction, exp
   await page.getByLabel('正文', { exact: true }).fill('日页当前版本，这段文字不作为新依据。');
   await page.getByRole('button', { name: '保存这一版', exact: true }).click();
   await expect(page.getByLabel('正文', { exact: true })).toBeHidden();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByLabel('连接服务地址', { exact: true }).fill('http://127.0.0.1:4010');
   await page.getByRole('button', { name: '保存偏好', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('偏好已保存');
@@ -53,10 +54,10 @@ test('reviews a monthly portrait with source quotes, remembers a correction, exp
   expect(tasks[0]!.kind).toBe('portrait');
   expect(tasks[0]!.evidence[0]!.text).toBe(words);
   expect(JSON.stringify(tasks[0])).not.toContain('日页当前版本');
-  await page.getByRole('button', { name: '查看这条的依据', exact: true }).first().click();
+  await page.getByRole('button', { name: '查看依据', exact: true }).first().click();
   await expect(page.getByText('引用摘录：今天去了图书馆。', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '关闭', exact: true }).click();
-  await page.getByRole('button', { name: '这条不是我', exact: true }).first().click();
+  await page.getByRole('button', { name: '这条不对', exact: true }).first().click();
   await page.getByLabel('想纠正什么（可留空）', { exact: true }).fill('只是一趟去还书，不要推断阅读习惯。');
   await page.getByRole('button', { name: '划去并记住纠正', exact: true }).click();
   await expect(page.getByLabel('想纠正什么（可留空）', { exact: true })).toBeHidden();
@@ -81,7 +82,7 @@ test('reviews a monthly portrait with source quotes, remembers a correction, exp
   await page.getByRole('button', { name: '翻开双面小传', exact: true }).click();
   await expect(page.getByText('海边仍是一个愿望，暂时不急着实现。', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '关闭', exact: true }).click();
-  await page.getByRole('button', { name: '偏好设置', exact: true }).click();
+  await openSettings(page);
   await page.getByRole('button', { name: '制作 PDF / EPUB', exact: true }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: '导出 EPUB', exact: true }).click();

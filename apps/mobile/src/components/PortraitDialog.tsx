@@ -5,6 +5,7 @@ import { friendlyError, type Estimate } from '@life/ai';
 import { BookController } from '@life/sync';
 import { Button, Dialog, Field, Hint, Pill, serif, usePalette } from '@life/ui';
 import { ModelServices } from './ModelServices';
+import { DualPortrait } from './DualPortrait';
 
 export function PortraitDialog({
   controller,
@@ -256,68 +257,6 @@ export function PortraitDialog({
       </Dialog>
     );
 
-  const renderClaims = (items: PortraitClaim[], label: string) => (
-    <View style={{ gap: 14 }}>
-      <Text accessibilityRole="header" style={{ fontFamily: serif, color: c.ink, fontSize: 21 }}>
-        {label}
-      </Text>
-      {!items.some((item) => item.review !== 'rejected') && (
-        <Hint>这一边先留白。没有明确记录时，不替你补全。</Hint>
-      )}
-      {items
-        .filter((item) => item.review !== 'rejected')
-        .map((item) => (
-          <View key={item.id} style={{ gap: 10, padding: 16, backgroundColor: c.pale, borderRadius: 8 }}>
-            <Text selectable style={{ color: c.ink, fontSize: 17, lineHeight: 30 }}>
-              {item.text}
-            </Text>
-            <Hint>{item.review === 'accepted' ? '你已确认' : '未校订 · AI 整理'}</Hint>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Button
-                variant="quiet"
-                onPress={() => {
-                  setSelectedClaim(item);
-                  go('source');
-                }}
-              >
-                查看这条的依据
-              </Button>
-              {!history && (
-                <>
-                  <Button
-                    variant="quiet"
-                    disabled={busy || item.review === 'accepted'}
-                    onPress={() =>
-                      void act(
-                        () => controller.reviewPortrait(month, version!.id, item.id, 'accepted'),
-                        () => {},
-                      )
-                    }
-                  >
-                    这条像我
-                  </Button>
-                  <Button
-                    variant="quiet"
-                    disabled={busy}
-                    onPress={() => {
-                      setSelectedClaim(item);
-                      setReason('');
-                      go('reject');
-                    }}
-                  >
-                    这条不是我
-                  </Button>
-                </>
-              )}
-            </View>
-          </View>
-        ))}
-      {items.some((item) => item.review === 'rejected') && (
-        <Hint>你已划去 {items.filter((item) => item.review === 'rejected').length} 条描述。</Hint>
-      )}
-    </View>
-  );
-
   return (
     <Dialog title={`${month} · 双面小传`} onClose={busy ? () => {} : onClose} wide>
       <Hint>只阅读本月原始记录，AI 生成的日页不会成为新的依据。机器文字可能有误，每条判断都可以否决。</Hint>
@@ -396,8 +335,27 @@ export function PortraitDialog({
           {version.fingerprint !== fingerprint && (
             <Hint>本月有新素材或机器文字更新。这版仍保留生成时的依据，你可以稍后重新整理。</Hint>
           )}
-          {renderClaims(version.real, '真实的你 · 这段记录里')}
-          {renderClaims(version.imagined, '想象中的你 · 说过的愿望与想象')}
+          <DualPortrait
+            real={version.real}
+            imagined={version.imagined}
+            history={history}
+            busy={busy}
+            onSource={(item) => {
+              setSelectedClaim(item);
+              go('source');
+            }}
+            onAccept={(item) =>
+              void act(
+                () => controller.reviewPortrait(month, version.id, item.id, 'accepted'),
+                () => {},
+              )
+            }
+            onReject={(item) => {
+              setSelectedClaim(item);
+              setReason('');
+              go('reject');
+            }}
+          />
         </>
       ) : !pending ? (
         <Hint>小传还没有写下。记录少时，也可以只是一两句，另一边留白。</Hint>
