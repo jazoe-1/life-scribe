@@ -11,6 +11,6 @@
 - **文案 lint**：清除 v1.8 禁止的英文 eyebrow、内部产品名和旧引导语；社区空态统一为“还没有内容”。
 - **截图回归**：已生成 [`.work/v18-screens`](/F:/AI/life-scribe/.work/v18-screens)，包含桌面和 mobile-web 的回响、书、社区、我的、设置、素材，以及桌面的助手和邮册。
 
-验证结果：`pnpm --filter @life/mobile typecheck`、`pnpm --filter @life/ui typecheck`、`pnpm format:check`、`git diff --check` 通过；完整 Windows E2E 在固定 preview server 下为 68/72，通过修正书页选择器和双面画像移动高度后，书页 8/8、portrait 2/2 通过。
+验证结果：`pnpm --filter @life/mobile typecheck`、`pnpm --filter @life/ui typecheck`、`pnpm format:check`、`git diff --check` 通过；Windows 完整 E2E（desktop + mobile-web）最终 72/72 通过，单元测试 44 文件 / 279 项通过。
 
 仍待完成：阅读翻页 360ms/120ms 分段动效、邮册投递 680ms/900ms 动效、设置页面分组收敛、完整社区/来信文案收尾、Note9 独立 development build 相机黑帧复测，以及 Windows 原生和真机的逐屏截图验收。
