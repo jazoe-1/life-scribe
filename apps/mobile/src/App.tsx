@@ -920,7 +920,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                       </View>
                     </View>
                   ) : (
-                    <EmptyBook title={library.settings.bookTitle} onCapture={() => setDialog('capture')} />
+                    <EmptyBook onCapture={() => setDialog('capture')} />
                   )}
                   {page && (
                     <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
@@ -2482,7 +2482,7 @@ function prettyDate(date: string) {
   return `${parts[0]} 年 ${Number(parts[1])} 月 ${Number(parts[2])} 日`;
 }
 
-function EmptyBook({ title, onCapture }: { title: string; onCapture: () => void }) {
+function EmptyBook({ onCapture }: { onCapture: () => void }) {
   const c = usePalette();
   return (
     <View
@@ -2492,46 +2492,14 @@ function EmptyBook({ title, onCapture }: { title: string; onCapture: () => void 
         borderColor: c.line,
         borderRadius: 4,
         padding: 30,
-        minHeight: 460,
+        minHeight: 260,
         justifyContent: 'center',
         alignItems: 'center',
-        gap: 25,
+        gap: 18,
       }}
     >
-      <View
-        style={{
-          width: 142,
-          height: 184,
-          backgroundColor: '#d5dec7',
-          borderRadius: 2,
-          borderLeftWidth: 8,
-          borderColor: '#bcc9ad',
-          padding: 21,
-          justifyContent: 'space-between',
-          transform: [{ rotate: '-5deg' }],
-          boxShadow: '5px 8px 15px #213a251a',
-        }}
-      >
-        <Text style={{ fontFamily: serif, fontSize: 27, color: '#3c553c', lineHeight: 36, letterSpacing: 8 }}>
-          生{`\n`}平
-        </Text>
-        <View style={{ gap: 6 }}>
-          <View style={{ width: 22, height: 1, backgroundColor: '#7f9573' }} />
-          <Text numberOfLines={1} style={{ fontSize: 9, color: '#5e7456' }}>
-            {title}
-          </Text>
-          <Text style={{ fontSize: 6, color: '#7b8e70', letterSpacing: 2 }}>生平</Text>
-        </View>
-      </View>
-      <View style={{ gap: 12, alignItems: 'center' }}>
-        <Text style={{ fontFamily: serif, fontSize: 24, color: c.ink }}>还没有页</Text>
-        <Text style={{ color: c.muted, fontSize: 13, lineHeight: 25, textAlign: 'center' }}>
-          记下一句，或放入一张照片。
-        </Text>
-      </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button onPress={onCapture}>记一句</Button>
-      </View>
+      <Text style={{ color: c.ink, fontSize: 18, fontWeight: '600' }}>还没有页</Text>
+      <Button onPress={onCapture}>记一句</Button>
     </View>
   );
 }
@@ -2547,14 +2515,7 @@ function ChapterList({
 }) {
   const c = usePalette();
   if (!pages.length)
-    return (
-      <View style={{ paddingVertical: 8, gap: 15 }}>
-        <Text style={{ color: c.muted, fontSize: 12 }}>第一章 · 等你落笔</Text>
-        <Text style={{ color: c.muted, fontSize: 11, lineHeight: 24 }}>
-          不需要标题，也不需要计划。{`\n`}先记下一件小事就好。
-        </Text>
-      </View>
-    );
+    return <Text style={{ color: c.muted, fontSize: 12, paddingVertical: 8 }}>还没有页</Text>;
   let month = '';
   return (
     <View style={{ gap: 7 }}>
