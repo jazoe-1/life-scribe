@@ -14,39 +14,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { X } from 'lucide-react-native';
-
-export const palettes = {
-  paper: {
-    // UI spec v0.3: neutral Apple surfaces; content supplies the colour.
-    background: '#F2F2F7',
-    surface: '#FFFFFF',
-    sidebar: '#FFFFFFD9',
-    ink: '#1D1D1F',
-    muted: '#8E8E93',
-    line: '#E5E5EA',
-    blue: '#007AFF',
-    accent: '#E9744B',
-    green: '#34C759',
-    pale: '#F2F2F7',
-    amber: '#FF9500',
-    red: '#FF3B30',
-  },
-  night: {
-    background: '#000000',
-    surface: '#1C1C1E',
-    sidebar: '#1C1C1EEB',
-    ink: '#F5F5F7',
-    muted: '#8E8E93',
-    line: '#2C2C2E',
-    blue: '#0A84FF',
-    accent: '#FF9F0A',
-    green: '#30D158',
-    pale: '#1C1C1E',
-    amber: '#FF9F0A',
-    red: '#FF453A',
-  },
-};
-export type Palette = typeof palettes.paper;
+import { palettes, sans, serif, type Palette, uiTokens } from './tokens';
+export { designTokens, palettes, sans, serif, uiTokens } from './tokens';
+export type { Palette } from './tokens';
 export const ThemeContext = createContext<Palette>(palettes.paper);
 export function usePalette() {
   return useContext(ThemeContext);
@@ -81,30 +51,6 @@ export function useReducedMotion(): boolean {
   }, []);
   return reduced;
 }
-export const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  default: 'Georgia, "Noto Serif SC", "Songti SC", serif',
-});
-export const sans = Platform.select({
-  ios: 'SF Pro Text',
-  android: 'sans-serif',
-  default:
-    'system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif',
-});
-
-/** Shared spacing and shape tokens from UI spec v0.3.
- * Keeping these in the shared package makes the Expo and Tauri surfaces use
- * the same rhythm even while individual screens are being migrated.
- */
-export const uiTokens = {
-  fontFamily: { sans, serif },
-  spacing: { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 },
-  radius: { card: 16, control: 999, dialog: 18, screen: 37 },
-  touchTarget: 44,
-  motion: { contentReveal: 240, reduced: 120 },
-} as const;
-
 function accessibleText(children: React.ReactNode): string | undefined {
   const text = React.Children.toArray(children)
     .map((child) => {
