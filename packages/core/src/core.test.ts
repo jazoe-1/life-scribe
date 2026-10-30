@@ -111,6 +111,8 @@ describe('a private book keeps its sources and human decisions', () => {
   });
   it('defaults reading appearance to the system and preserves explicit overrides', () => {
     expect(settingsSchema.parse({}).theme).toBe('system');
+    expect(settingsSchema.parse({}).readingMotion).toBe(true);
+    expect(settingsSchema.parse({ readingMotion: false }).readingMotion).toBe(false);
     expect(settingsSchema.parse({ theme: 'paper' }).theme).toBe('paper');
     expect(settingsSchema.parse({ theme: 'night' }).theme).toBe('night');
   });

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, PanResponder, Text, useWindowDimensions, View } from 'react-native';
 import type { PortraitClaim } from '@life/core';
-import { Button, Hint, Pill, usePalette, useReducedMotion } from '@life/ui';
+import { Button, Hint, uiTokens, usePalette, useReducedMotion } from '@life/ui';
 
 type Scope = 'daily' | 'dual' | 'imagination';
 
@@ -37,7 +37,7 @@ export function DualPortrait({
   useEffect(() => {
     Animated.timing(animatedRatio, {
       toValue: ratio,
-      duration: reducedMotion ? 120 : 420,
+      duration: reducedMotion ? uiTokens.motion.reduced : uiTokens.motion.dualPortrait,
       useNativeDriver: false,
     }).start();
   }, [animatedRatio, ratio, reducedMotion]);

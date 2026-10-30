@@ -105,6 +105,8 @@ import { DevicePanel } from './components/DevicePanel';
 import { automationEnvironment } from './automationEnvironment';
 import { CommunityPanel } from './components/CommunityPanel';
 import { requestBrowserNotificationPermission, requestNativeNotificationPermission } from './notifications';
+import { copy } from './copy';
+import { LetterDelivery } from './components/LetterDelivery';
 
 type Tab = 'echo' | 'book' | 'assistant' | 'community' | 'mail' | 'me' | 'basket' | 'settings';
 type DialogState =
@@ -314,23 +316,23 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
   }
 
   const navigation: { id: Tab; label: string; Icon: typeof BookOpen }[] = [
-    { id: 'echo', label: '回响', Icon: Sparkles },
-    { id: 'book', label: '书', Icon: BookOpen },
-    { id: 'community', label: '社区', Icon: Users },
-    { id: 'me', label: '我的', Icon: UserRound },
+    { id: 'echo', label: copy.nav.echo, Icon: Sparkles },
+    { id: 'book', label: copy.nav.book, Icon: BookOpen },
+    { id: 'community', label: copy.nav.community, Icon: Users },
+    { id: 'me', label: copy.nav.me, Icon: UserRound },
   ];
   const legacyNavigation: { id: Tab; label: string; Icon: typeof BookOpen }[] = [
-    { id: 'basket', label: '素材篓', Icon: Archive },
-    { id: 'settings', label: '偏好设置', Icon: Settings },
+    { id: 'basket', label: copy.nav.basket, Icon: Archive },
+    { id: 'settings', label: copy.nav.settings, Icon: Settings },
   ];
   const assistantNavigation = {
     id: 'assistant' as const,
-    label: '助手',
+    label: copy.nav.assistant,
     Icon: MessageCircle,
   };
   const mailNavigation = {
     id: 'mail' as const,
-    label: '邮册',
+    label: copy.nav.mail,
     Icon: Mail,
   };
   const allNavigation = desktop
@@ -394,7 +396,9 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
           >
             <Sprout color={c.blue} size={29} />
             <View>
-              <Text style={{ color: c.ink, fontSize: 24, fontWeight: '600', letterSpacing: 2 }}>生平</Text>
+              <Text style={{ color: c.ink, fontSize: 24, fontWeight: '600', letterSpacing: 2 }}>
+                {copy.brand}
+              </Text>
             </View>
           </View>
           <View style={{ gap: 5 }}>
@@ -523,7 +527,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                 onPress={() => setDialog('capture')}
               >
                 <Plus size={15} color={c.surface} />
-                <Text style={{ color: c.surface, fontSize: 13 }}>记下一刻</Text>
+                <Text style={{ color: c.surface, fontSize: 13 }}>{copy.actions.record}</Text>
               </Button>
             </View>
           </View>
@@ -787,7 +791,7 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                     </View>
                   )}
                   {page ? (
-                    <PageReveal pageKey={page.id}>
+                    <PageReveal pageKey={page.id} enabled={library.settings.readingMotion}>
                       <View
                         style={{
                           backgroundColor: c.surface,
@@ -1506,7 +1510,7 @@ function EchoHome({
             {page && version ? `${prettyDate(page.date)} · ${version.title}` : '还没有页'}
           </Text>
           <Text style={{ color: '#FFFFFF', fontFamily: serif, fontSize: 29, lineHeight: 43 }}>
-            {quote || '还没有页'}
+            {quote || copy.empty.page}
           </Text>
           <Text style={{ color: '#FFFFFFB8', fontSize: 12 }}>
             {page
@@ -1519,7 +1523,7 @@ function EchoHome({
             {page ? (
               <Button onPress={() => onOpen(page.id)}>翻开这一页</Button>
             ) : (
-              <Button onPress={onCapture}>记一句</Button>
+              <Button onPress={onCapture}>{copy.actions.capture}</Button>
             )}
             <Button variant="secondary" onPress={rotatePage}>
               换一页
@@ -1577,7 +1581,7 @@ function EchoHome({
                   {prettyDate(page.date)} · {version.title}
                 </Text>
                 <Text style={{ color: '#FFFFFF', fontFamily: serif, fontSize: 30, lineHeight: 43 }}>
-                  {quote || '还没有页'}
+                  {quote || copy.empty.page}
                 </Text>
                 <Text style={{ color: '#FFFFFFB8', fontSize: 12 }}>
                   {library.opening.quoteSource === 'ai' ? 'AI 整理' : '来自你留下的原话'}
@@ -1601,7 +1605,7 @@ function EchoHome({
                 {prettyDate(page.date)} · {version.title}
               </Text>
               <Text style={{ color: c.ink, fontFamily: serif, fontSize: 23, lineHeight: 37 }}>
-                {quote || '还没有页'}
+                {quote || copy.empty.page}
               </Text>
               <Hint>
                 {quote
@@ -1638,10 +1642,10 @@ function EchoHome({
           }}
         >
           <Text style={{ color: desktop ? '#FFFFFF' : c.ink, fontSize: 18, fontWeight: '600' }}>
-            还没有页
+            {copy.empty.page}
           </Text>
           <Button style={{ alignSelf: 'flex-start' }} onPress={onCapture}>
-            记一句
+            {copy.actions.capture}
           </Button>
         </View>
       )}
@@ -1775,15 +1779,7 @@ function CommunityHome({
                 style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 12, gap: 8 }}
               >
                 <Text style={{ color: c.ink, fontSize: 13 }}>来自页面 {thread.pageId}</Text>
-                <Hint>
-                  {thread.status === 'closed'
-                    ? '已结束'
-                    : thread.status === 'quietly_archived'
-                      ? '安静归档'
-                      : latest?.status === 'read'
-                        ? '等待下一回合'
-                        : '有一封信待阅读'}
-                </Hint>
+                <Hint>{letterStatus(thread.status, latest?.status, latest?.mailbox)}</Hint>
                 <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                   {latest?.mailbox !== 'none' && latest && (
                     <Button
@@ -1810,10 +1806,18 @@ function CommunityHome({
 
 function MailHome({ library, controller }: { library: Library; controller: BookController }) {
   const c = usePalette();
+  const [deliveryId, setDeliveryId] = useState<string>();
   const inbox = library.letters.filter((letter) => letter.mailbox === 'inbox');
   const sent = library.letters.filter((letter) => letter.mailbox === 'sent');
+  const storeLetter = (letterId: string) => setDeliveryId(letterId);
+  const finishStorage = () => {
+    if (!deliveryId) return;
+    void controller.setLetterMailbox(deliveryId, false);
+    setDeliveryId(undefined);
+  };
   return (
     <View style={{ maxWidth: 860, gap: 24 }}>
+      {deliveryId && <LetterDelivery onComplete={finishStorage} onSkip={finishStorage} />}
       <View style={{ gap: 8 }}>
         <Text style={{ color: c.ink, fontSize: 30, fontWeight: '600' }}>邮册</Text>
         <Hint>一页一段通信。信件只留在你的私书里，不公开展示。</Hint>
@@ -1834,13 +1838,13 @@ function MailHome({ library, controller }: { library: Library; controller: BookC
           <Pill>{`${inbox.length} 封`}</Pill>
         </View>
         {inbox.length === 0 ? (
-          <Hint>还没有收到的信。你分享的一页，可能在某天遇见回声。</Hint>
+          <Hint>还没有内容</Hint>
         ) : (
           inbox.map((letter) => (
             <View key={letter.id} style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 14, gap: 8 }}>
               <Text style={{ color: c.ink, fontSize: 14 }}>{letter.pageId}</Text>
-              <Hint>{letter.status === 'read' ? '已读 · 等待下一回合' : '有一封信待阅读'}</Hint>
-              <Button variant="secondary" onPress={() => void controller.setLetterMailbox(letter.id, false)}>
+              <Hint>{letterStatus('active', letter.status, letter.mailbox)}</Hint>
+              <Button variant="secondary" onPress={() => storeLetter(letter.id)}>
                 收起这封信
               </Button>
             </View>
@@ -1863,12 +1867,12 @@ function MailHome({ library, controller }: { library: Library; controller: BookC
           <Pill>{`${sent.length} 封`}</Pill>
         </View>
         {sent.length === 0 ? (
-          <Hint>你还没有寄出信件。先在社区分享一页，再决定是否打开来信。</Hint>
+          <Hint>还没有内容</Hint>
         ) : (
           sent.map((letter) => (
             <View key={letter.id} style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 14, gap: 8 }}>
               <Text style={{ color: c.ink, fontSize: 14 }}>{letter.pageId}</Text>
-              <Hint>{letter.status === 'read' ? '对方已读' : '等待对方阅读'}</Hint>
+              <Hint>{letterStatus('active', letter.status, letter.mailbox)}</Hint>
             </View>
           ))
         )}
@@ -2486,14 +2490,31 @@ function prettyDate(date: string) {
   return `${parts[0]} 年 ${Number(parts[1])} 月 ${Number(parts[2])} 日`;
 }
 
-function PageReveal({ pageKey, children }: { pageKey: string; children: React.ReactNode }) {
+function letterStatus(
+  threadStatus: 'active' | 'quietly_archived' | 'closed',
+  messageStatus?: 'draft' | 'delivered' | 'read' | 'archived',
+  mailbox?: 'inbox' | 'sent' | 'none',
+) {
+  if (threadStatus !== 'active' || mailbox === 'none' || messageStatus === 'archived') return '已合上';
+  return messageStatus === 'read' ? '已回' : '未读';
+}
+
+function PageReveal({
+  pageKey,
+  enabled,
+  children,
+}: {
+  pageKey: string;
+  enabled: boolean;
+  children: React.ReactNode;
+}) {
   const reducedMotion = useReducedMotion();
   const opacity = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     opacity.setValue(0);
     const animation = Animated.timing(opacity, {
       toValue: 1,
-      duration: reducedMotion ? 120 : 360,
+      duration: enabled ? (reducedMotion ? uiTokens.motion.reduced : uiTokens.motion.contentReveal) : 0,
       useNativeDriver: true,
     });
     animation.start();
@@ -2518,8 +2539,8 @@ function EmptyBook({ onCapture }: { onCapture: () => void }) {
         gap: 18,
       }}
     >
-      <Text style={{ color: c.ink, fontSize: 18, fontWeight: '600' }}>还没有页</Text>
-      <Button onPress={onCapture}>记一句</Button>
+      <Text style={{ color: c.ink, fontSize: 18, fontWeight: '600' }}>{copy.empty.page}</Text>
+      <Button onPress={onCapture}>{copy.actions.capture}</Button>
     </View>
   );
 }
@@ -2852,6 +2873,47 @@ function EnrichmentNote({ evidence, controller }: { evidence: Evidence; controll
   );
 }
 
+function PreferenceDisclosure({
+  title,
+  status,
+  children,
+}: {
+  title: string;
+  status: string;
+  children: React.ReactNode;
+}) {
+  const c = usePalette();
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <View style={{ gap: 12 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`设置组：${title}`}
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded((value) => !value)}
+        style={{
+          minHeight: uiTokens.touchTarget,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 14,
+          paddingHorizontal: 16,
+          paddingVertical: 10,
+          borderBottomWidth: 1,
+          borderColor: c.line,
+        }}
+      >
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={{ color: c.ink, fontSize: 15, fontWeight: '600' }}>{title}</Text>
+          <Text style={{ color: c.muted, fontSize: 12 }}>{status}</Text>
+        </View>
+        {expanded ? <ChevronDown size={17} color={c.muted} /> : <ChevronRight size={17} color={c.muted} />}
+      </Pressable>
+      {expanded ? children : null}
+    </View>
+  );
+}
+
 function Preferences({
   library,
   controller,
@@ -2910,6 +2972,7 @@ function Preferences({
         monthlyBudgetMicros: draft.monthlyBudgetMicros,
         aiPaused: draft.aiPaused,
         fontSize: draft.fontSize,
+        readingMotion: draft.readingMotion,
         theme: draft.theme,
         parallelVolumeEnabled: draft.parallelVolumeEnabled,
         defaultReceiveLetters: draft.defaultReceiveLetters,
@@ -3113,6 +3176,20 @@ function Preferences({
           style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}
         >
           <View style={{ flex: 1, gap: 4 }}>
+            <Text style={{ color: c.ink }}>阅读翻页动效</Text>
+            <Hint>关闭后切换书页只使用淡入；系统减少动效设置仍然优先。</Hint>
+          </View>
+          <Switch
+            accessibilityLabel="阅读翻页动效"
+            value={draft.readingMotion}
+            onValueChange={(readingMotion) => setDraft({ ...draft, readingMotion })}
+            trackColor={{ true: c.green }}
+          />
+        </View>
+        <View
+          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}
+        >
+          <View style={{ flex: 1, gap: 4 }}>
             <Text style={{ color: c.ink }}>新分享默认接收来信</Text>
             <Hint>默认关闭。只影响之后新建的分享，已有分享仍可单独设置。</Hint>
           </View>
@@ -3248,12 +3325,19 @@ function Preferences({
             trackColor={{ true: c.green }}
           />
         </View>
-        <ModelServiceSettings controller={controller} serviceUrl={library.settings.apiUrl} />
+        <PreferenceDisclosure
+          title="供应商连接"
+          status={connectionMode === 'platform' ? '平台代接' : '本机连接'}
+        >
+          <ModelServiceSettings controller={controller} serviceUrl={library.settings.apiUrl} />
+        </PreferenceDisclosure>
       </View>
       <Button busy={busy} onPress={() => void save()}>
         保存偏好
       </Button>
-      <AutomationPanel controller={controller} library={library} />
+      <PreferenceDisclosure title="自动整理" status={library.settings.aiPaused ? '已暂停' : '按条件运行'}>
+        <AutomationPanel controller={controller} library={library} />
+      </PreferenceDisclosure>
       <View style={card}>
         <Text style={{ fontFamily: serif, color: c.ink, fontSize: 21 }}>通知与排期</Text>
         <Hint>只在你允许的时间提醒。没有内容时不会主动催促。</Hint>
@@ -3368,8 +3452,13 @@ function Preferences({
           </View>
         ))}
       </View>
-      <DevicePanel controller={controller} library={library} />
-      <SourceSyncPanel controller={controller} library={library} />
+      <PreferenceDisclosure
+        title="设备与同步"
+        status={library.deviceConnections.length ? '已连接设备' : '本机保存'}
+      >
+        <DevicePanel controller={controller} library={library} />
+        <SourceSyncPanel controller={controller} library={library} />
+      </PreferenceDisclosure>
       <View style={card}>
         <Text style={{ fontFamily: serif, color: c.ink, fontSize: 21 }}>你的数据，随时带走</Text>
         <Hint>
@@ -3465,7 +3554,12 @@ function Preferences({
         </Dialog>
       )}
       {exportBook && <ExportDialog controller={controller} onClose={() => setExportBook(false)} />}
-      <BillingPanel controller={controller} serviceUrl={library.settings.apiUrl} />
+      <PreferenceDisclosure
+        title="费用与账单"
+        status={library.usage.length ? `${library.usage.length} 条记录` : '暂无记录'}
+      >
+        <BillingPanel controller={controller} serviceUrl={library.settings.apiUrl} />
+      </PreferenceDisclosure>
       {library.usage.length > 0 && (
         <View style={card}>
           <Text style={{ fontFamily: serif, color: c.ink, fontSize: 21 }}>模型用量估算（历史）</Text>

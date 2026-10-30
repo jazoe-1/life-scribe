@@ -178,3 +178,7 @@ E2E 会先构建正式 Web 产物，再在 8082 端口启动独立静态服务�
 - `packages/ui`：主题和基础界面组件。
 
 私有参考仓库只保存在被忽略的 `.references/`，不随本仓库发布。参考范围见 [阅读记录](docs/REFERENCE-NOTES.md)。
+
+## v1.8 design baseline
+
+The daily shell follows the v1.8 design feedback. See [design feedback](docs/DESIGN-FEEDBACK-V1.8.md), [design goals](docs/GOAL-DESIGN-V1.8.md), and [current goal status](docs/GOAL-STATUS-V1.8.md). Mobile navigation is `回响 / 书 / 社区 / 我的`; settings and materials open from `我的`.

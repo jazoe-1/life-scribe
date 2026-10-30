@@ -274,6 +274,7 @@ export const settingsSchema = z.object({
   aiPaused: z.boolean().default(false),
   monthlyBudgetMicros: z.number().int().min(0).max(1000000000).default(10000000),
   fontSize: z.number().int().min(16).max(28).default(19),
+  readingMotion: z.boolean().default(true),
   theme: z.enum(['paper', 'night', 'system']).default('system'),
   /** Last workspace destination, restored after a restart on the same device. */
   lastTab: z.enum(['echo', 'book', 'assistant', 'community', 'me', 'basket', 'settings']).default('echo'),
