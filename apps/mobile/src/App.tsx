@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Image,
   Platform,
   Pressable,
@@ -84,6 +85,7 @@ import {
   ThemeContext,
   uiTokens,
   usePalette,
+  useReducedMotion,
 } from '@life/ui';
 import { GenerateDialog } from './components/GenerateDialog';
 import { ModelServiceSettings } from './components/ModelServices';
@@ -785,140 +787,142 @@ function BookWorkspace({ controller, library }: { controller: BookController; li
                     </View>
                   )}
                   {page ? (
-                    <View
-                      style={{
-                        backgroundColor: c.surface,
-                        borderWidth: 1,
-                        borderColor: c.line,
-                        borderRadius: 3,
-                        padding: desktop ? 38 : 24,
-                        minHeight: 460,
-                        gap: 23,
-                        borderLeftWidth: 5,
-                        ...(desktop
-                          ? ({
-                              shadowColor: '#1D1D1F',
-                              shadowOpacity: 0.06,
-                              shadowRadius: 24,
-                              shadowOffset: { width: 0, height: 12 },
-                              elevation: 2,
-                            } as object)
-                          : {}),
-                      }}
-                    >
+                    <PageReveal pageKey={page.id}>
                       <View
                         style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
+                          backgroundColor: c.surface,
+                          borderWidth: 1,
+                          borderColor: c.line,
+                          borderRadius: 3,
+                          padding: desktop ? 38 : 24,
+                          minHeight: 460,
+                          gap: 23,
+                          borderLeftWidth: 5,
+                          ...(desktop
+                            ? ({
+                                shadowColor: '#1D1D1F',
+                                shadowOpacity: 0.06,
+                                shadowRadius: 24,
+                                shadowOffset: { width: 0, height: 12 },
+                                elevation: 2,
+                              } as object)
+                            : {}),
                         }}
                       >
-                        <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>
-                          {prettyDate(page.date)}
-                        </Text>
-                        <Pill>
-                          {page.status === 'locked'
-                            ? '已锁定'
-                            : page.status === 'accepted'
-                              ? '已校订'
-                              : page.status === 'unreviewed'
-                                ? '未校订 · AI 整理'
-                                : '原始记录'}
-                        </Pill>
-                      </View>
-                      <Text
-                        accessibilityRole="header"
-                        style={{ fontFamily: serif, fontSize: 29, color: c.ink, lineHeight: 43 }}
-                      >
-                        {currentVersion(page).title}
-                      </Text>
-                      {currentVersion(page).statements.map((statement) => (
-                        <View key={statement.id} style={{ gap: 8 }}>
-                          <Text
-                            style={{
-                              fontFamily: serif,
-                              color: c.ink,
-                              fontSize: library.settings.fontSize,
-                              lineHeight: library.settings.fontSize * 1.95,
-                            }}
-                          >
-                            {statement.text}
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                          }}
+                        >
+                          <Text style={{ color: c.muted, fontSize: 11, letterSpacing: 2 }}>
+                            {prettyDate(page.date)}
                           </Text>
-                          {currentVersion(page).source === 'ai' && statement.evidenceIds.length > 0 && (
-                            <Pressable
-                              accessibilityRole="button"
-                              accessibilityLabel="查看这句话的原始依据"
-                              onPress={() => setDialog('sources')}
+                          <Pill>
+                            {page.status === 'locked'
+                              ? '已锁定'
+                              : page.status === 'accepted'
+                                ? '已校订'
+                                : page.status === 'unreviewed'
+                                  ? '未校订 · AI 整理'
+                                  : '原始记录'}
+                          </Pill>
+                        </View>
+                        <Text
+                          accessibilityRole="header"
+                          style={{ fontFamily: serif, fontSize: 29, color: c.ink, lineHeight: 43 }}
+                        >
+                          {currentVersion(page).title}
+                        </Text>
+                        {currentVersion(page).statements.map((statement) => (
+                          <View key={statement.id} style={{ gap: 8 }}>
+                            <Text
+                              style={{
+                                fontFamily: serif,
+                                color: c.ink,
+                                fontSize: library.settings.fontSize,
+                                lineHeight: library.settings.fontSize * 1.95,
+                              }}
                             >
-                              <Text style={{ color: c.muted, fontSize: 10 }}>
-                                依据 ·{' '}
-                                {statement.evidenceIds
-                                  .map((id) => `素材 ${source.findIndex((item) => item.id === id) + 1}`)
-                                  .join('、')}{' '}
-                                ↗
-                              </Text>
-                            </Pressable>
+                              {statement.text}
+                            </Text>
+                            {currentVersion(page).source === 'ai' && statement.evidenceIds.length > 0 && (
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="查看这句话的原始依据"
+                                onPress={() => setDialog('sources')}
+                              >
+                                <Text style={{ color: c.muted, fontSize: 10 }}>
+                                  依据 ·{' '}
+                                  {statement.evidenceIds
+                                    .map((id) => `素材 ${source.findIndex((item) => item.id === id) + 1}`)
+                                    .join('、')}{' '}
+                                  ↗
+                                </Text>
+                              </Pressable>
+                            )}
+                          </View>
+                        ))}
+                        {source
+                          .filter((item) => item.type === 'photo')
+                          .slice(0, 4)
+                          .map((item) => (
+                            <EvidenceImage key={item.id} evidence={item} controller={controller} />
+                          ))}
+                        {source
+                          .filter((item) => item.type === 'voice')
+                          .map((item) => (
+                            <AudioClip key={item.id} evidence={item} controller={controller} />
+                          ))}
+                        {currentVersion(page).imaginedText ? (
+                          <View style={{ borderLeftWidth: 2, borderColor: c.amber, paddingLeft: 18, gap: 8 }}>
+                            <Text style={{ color: c.amber, fontSize: 11 }}>想象旁注 · AI 生成 / 虚构</Text>
+                            <Text style={{ color: c.muted, fontSize: 15, lineHeight: 27, fontFamily: serif }}>
+                              {currentVersion(page).imaginedText}
+                            </Text>
+                          </View>
+                        ) : null}
+                        {page.notes.map((note) => (
+                          <View
+                            key={note.id}
+                            style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 19, gap: 8 }}
+                          >
+                            <Text style={{ fontSize: 10, color: c.amber }}>
+                              后来补的一句话 · {note.createdAt.slice(0, 10)}
+                            </Text>
+                            <Text style={{ color: c.ink, fontSize: 15, lineHeight: 27 }}>{note.text}</Text>
+                          </View>
+                        ))}
+                        <IllustrationGallery controller={controller} pageId={page.id} />
+                        <View style={{ flex: 1, minHeight: 15 }} />
+                        <View
+                          style={{
+                            borderTopWidth: 1,
+                            borderColor: c.line,
+                            paddingTop: 18,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            flexWrap: 'wrap',
+                            gap: 8,
+                          }}
+                        >
+                          <Text style={{ color: c.muted, fontSize: 10 }}>
+                            {currentVersion(page).source === 'ai'
+                              ? `AI 生成 · ${currentVersion(page).model}`
+                              : currentVersion(page).source === 'user'
+                                ? '由你写下'
+                                : '原话与素材 · 尚未 AI 整理'}
+                          </Text>
+                          {library.bookStats.show && (
+                            <Text style={{ color: c.muted, fontSize: 10 }}>
+                              — {String(pages.length - selectedIndex).padStart(2, '0')} —
+                            </Text>
                           )}
                         </View>
-                      ))}
-                      {source
-                        .filter((item) => item.type === 'photo')
-                        .slice(0, 4)
-                        .map((item) => (
-                          <EvidenceImage key={item.id} evidence={item} controller={controller} />
-                        ))}
-                      {source
-                        .filter((item) => item.type === 'voice')
-                        .map((item) => (
-                          <AudioClip key={item.id} evidence={item} controller={controller} />
-                        ))}
-                      {currentVersion(page).imaginedText ? (
-                        <View style={{ borderLeftWidth: 2, borderColor: c.amber, paddingLeft: 18, gap: 8 }}>
-                          <Text style={{ color: c.amber, fontSize: 11 }}>想象旁注 · AI 生成 / 虚构</Text>
-                          <Text style={{ color: c.muted, fontSize: 15, lineHeight: 27, fontFamily: serif }}>
-                            {currentVersion(page).imaginedText}
-                          </Text>
-                        </View>
-                      ) : null}
-                      {page.notes.map((note) => (
-                        <View
-                          key={note.id}
-                          style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 19, gap: 8 }}
-                        >
-                          <Text style={{ fontSize: 10, color: c.amber }}>
-                            后来补的一句话 · {note.createdAt.slice(0, 10)}
-                          </Text>
-                          <Text style={{ color: c.ink, fontSize: 15, lineHeight: 27 }}>{note.text}</Text>
-                        </View>
-                      ))}
-                      <IllustrationGallery controller={controller} pageId={page.id} />
-                      <View style={{ flex: 1, minHeight: 15 }} />
-                      <View
-                        style={{
-                          borderTopWidth: 1,
-                          borderColor: c.line,
-                          paddingTop: 18,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          flexWrap: 'wrap',
-                          gap: 8,
-                        }}
-                      >
-                        <Text style={{ color: c.muted, fontSize: 10 }}>
-                          {currentVersion(page).source === 'ai'
-                            ? `AI 生成 · ${currentVersion(page).model}`
-                            : currentVersion(page).source === 'user'
-                              ? '由你写下'
-                              : '原话与素材 · 尚未 AI 整理'}
-                        </Text>
-                        {library.bookStats.show && (
-                          <Text style={{ color: c.muted, fontSize: 10 }}>
-                            — {String(pages.length - selectedIndex).padStart(2, '0')} —
-                          </Text>
-                        )}
                       </View>
-                    </View>
+                    </PageReveal>
                   ) : (
                     <EmptyBook onCapture={() => setDialog('capture')} />
                   )}
@@ -2480,6 +2484,22 @@ function AssistantPage({ controller, library }: { controller: BookController; li
 function prettyDate(date: string) {
   const parts = date.split('-');
   return `${parts[0]} 年 ${Number(parts[1])} 月 ${Number(parts[2])} 日`;
+}
+
+function PageReveal({ pageKey, children }: { pageKey: string; children: React.ReactNode }) {
+  const reducedMotion = useReducedMotion();
+  const opacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    opacity.setValue(0);
+    const animation = Animated.timing(opacity, {
+      toValue: 1,
+      duration: reducedMotion ? 120 : 360,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [opacity, pageKey, reducedMotion]);
+  return <Animated.View style={{ opacity }}>{children}</Animated.View>;
 }
 
 function EmptyBook({ onCapture }: { onCapture: () => void }) {
