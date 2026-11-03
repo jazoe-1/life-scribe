@@ -317,7 +317,30 @@ export function V25Workspace({
   ];
 
   if (view === 'reader' && draft) {
-    return <Reader story={draft} readingMotion={readingMotion} onBack={() => setView('home')} />;
+    if (editing) {
+      return (
+        <StoryEditor
+          text={editText}
+          locale={locale}
+          onChange={setEditText}
+          onCancel={() => setEditing(false)}
+          onSave={() => void saveEdit()}
+        />
+      );
+    }
+    return (
+      <View style={{ flex: 1, padding: 20, backgroundColor: colors.bg }}>
+        <Reader
+          story={draft}
+          readingMotion={readingMotion}
+          onBack={() => setView('home')}
+          onEdit={() => startEdit(draft)}
+          onRewrite={() => void rewriteDraft()}
+          onExport={() => setExportOpen(true)}
+        />
+        {exportOpen && <ExportDialog controller={controller} onClose={() => setExportOpen(false)} />}
+      </View>
+    );
   }
   if (view === 'portrait') {
     return (
@@ -770,6 +793,38 @@ function TaskCard({
           <Text style={styles.secondaryText}>{en ? 'Retry' : '重试'}</Text>
         </Pressable>
       ) : null}
+    </View>
+  );
+}
+
+function StoryEditor({
+  text,
+  locale,
+  onChange,
+  onCancel,
+  onSave,
+}: {
+  text: string;
+  locale: Locale;
+  onChange: (text: string) => void;
+  onCancel: () => void;
+  onSave: () => void;
+}) {
+  const en = locale === 'en';
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center', padding: 20 }}>
+      <View style={styles.editorCard}>
+        <Text style={styles.cardTitle}>{en ? 'Edit story' : '编辑故事'}</Text>
+        <TextInput value={text} onChangeText={onChange} multiline autoFocus style={styles.editorInput} />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Pressable onPress={onCancel} style={styles.secondaryButton}>
+            <Text style={styles.secondaryText}>{en ? 'Cancel' : '取消'}</Text>
+          </Pressable>
+          <Pressable onPress={onSave} style={styles.primaryButton}>
+            <Text style={{ color: '#FFFFFF', fontWeight: '600' }}>{en ? 'Save' : '保存'}</Text>
+          </Pressable>
+        </View>
+      </View>
     </View>
   );
 }
