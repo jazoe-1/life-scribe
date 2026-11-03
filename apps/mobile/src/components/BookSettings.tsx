@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Button, Field, Hint, usePalette } from '@life/ui';
 import type { StoryStructure } from './MaterialComposer';
-import type { Library } from '@life/core';
-import type { BookController } from '@life/sync';
 import type { Locale } from '../i18n';
 
 export type WorkSettingsValue = {
@@ -23,8 +21,6 @@ export type WorkSettingsValue = {
 
 export type BookSettingsProps = {
   value?: WorkSettingsValue;
-  controller?: BookController;
-  library?: Library;
   busy?: boolean;
   onChange?: (value: WorkSettingsValue) => void;
   onSave?: (value: WorkSettingsValue) => void | Promise<void>;
@@ -87,15 +83,7 @@ const defaultSettings: WorkSettingsValue = {
   taboo: '',
 };
 
-export function BookSettings({
-  value,
-  controller,
-  library,
-  busy = false,
-  onChange,
-  onSave,
-  locale = 'zh',
-}: BookSettingsProps) {
+export function BookSettings({ value, busy = false, onChange, onSave, locale = 'zh' }: BookSettingsProps) {
   const c = usePalette();
   const en = locale === 'en';
   const [draft, setDraft] = useState<WorkSettingsValue>(value ?? defaultSettings);
@@ -205,13 +193,11 @@ export function BookSettings({
           multiline
           placeholder={en ? 'What should not be written' : '不写什么'}
         />
-        {onSave || controller ? (
+        {onSave ? (
           <Button
             busy={busy}
             onPress={() => {
-              if (onSave) void onSave(draft);
-              else if (controller)
-                void controller.saveSettings({ bookTitle: library?.settings.bookTitle ?? '未命名作品' });
+              void onSave(draft);
             }}
           >
             {en ? 'Save work settings' : '保存作品设定'}
