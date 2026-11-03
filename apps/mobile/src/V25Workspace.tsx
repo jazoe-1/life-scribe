@@ -337,6 +337,7 @@ export function V25Workspace({
           onEdit={() => startEdit(draft)}
           onRewrite={() => void rewriteDraft()}
           onExport={() => setExportOpen(true)}
+          locale={locale}
         />
         {exportOpen && <ExportDialog controller={controller} onClose={() => setExportOpen(false)} />}
       </View>
@@ -853,7 +854,12 @@ function MeTab({
         <ChevronRight size={18} color={colors.muted} />
       </Pressable>
       {showSettings && (
-        <BookSettings value={workSettings} onChange={onWorkSettingsChange} onSave={onSaveWorkSettings} />
+        <BookSettings
+          value={workSettings}
+          onChange={onWorkSettingsChange}
+          onSave={onSaveWorkSettings}
+          locale={locale}
+        />
       )}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>{en ? 'Writing preferences' : '写作偏好'}</Text>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Hint, serif, usePalette, useReducedMotion } from '@life/ui';
 import type { StoryDraft } from './DraftCard';
+import type { Locale } from '../i18n';
 
 export type ReaderProps = {
   story?: StoryDraft;
@@ -19,6 +20,7 @@ export type ReaderProps = {
   onNext?: () => void;
   readingMotion?: boolean;
   onBack?: () => void;
+  locale?: Locale;
 };
 
 /** Book layer reader. Paper styling is kept separate from the neutral shell. */
@@ -26,7 +28,7 @@ export function Reader({
   title,
   text,
   story,
-  label = '单元故事',
+  label,
   aiGenerated = true,
   page,
   totalPages,
@@ -38,10 +40,13 @@ export function Reader({
   onNext,
   readingMotion = true,
   onBack,
+  locale = 'zh',
 }: ReaderProps) {
   const c = usePalette();
+  const en = locale === 'en';
   const reduced = useReducedMotion();
-  const resolvedTitle = story?.title ?? title ?? '未命名故事';
+  const resolvedTitle = story?.title ?? title ?? (en ? 'Untitled story' : '未命名故事');
+  const resolvedLabel = label ?? (en ? 'Unit story' : '单元故事');
   const resolvedText = story?.text ?? text ?? '';
   const opacity = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -75,10 +80,14 @@ export function Reader({
         }}
       >
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ color: c.paperMuted, fontSize: 12 }}>{label}</Text>
+          <Text style={{ color: c.paperMuted, fontSize: 12 }}>{resolvedLabel}</Text>
           <Text style={{ color: c.paperInk, fontFamily: serif, fontSize: 22 }}>{resolvedTitle}</Text>
         </View>
-        {aiGenerated ? <Text style={{ color: c.paperMuted, fontSize: 11 }}>AI 生成 · 虚构</Text> : null}
+        {aiGenerated ? (
+          <Text style={{ color: c.paperMuted, fontSize: 11 }}>
+            {en ? 'AI generated · Fiction' : 'AI 生成 · 虚构'}
+          </Text>
+        ) : null}
       </View>
       <Animated.View style={{ flex: 1, opacity }}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 28, paddingTop: 4 }}>
@@ -89,26 +98,26 @@ export function Reader({
       </Animated.View>
       <View style={{ borderTopColor: c.paperLine, borderTopWidth: 1, gap: 10, padding: 14 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {onEdit ? <Button onPress={onEdit}>编辑</Button> : null}
+          {onEdit ? <Button onPress={onEdit}>{en ? 'Edit' : '编辑'}</Button> : null}
           {onRewrite ? (
             <Button variant="secondary" onPress={onRewrite}>
-              重写
+              {en ? 'Rewrite' : '重写'}
             </Button>
           ) : null}
           {onMore ? (
             <Button variant="quiet" onPress={onMore}>
-              更多
+              {en ? 'More' : '更多'}
             </Button>
           ) : null}
           {onExport ? (
             <Button variant="quiet" onPress={onExport}>
-              导出
+              {en ? 'Export' : '导出'}
             </Button>
           ) : null}
         </View>
         {onBack ? (
           <Button variant="quiet" onPress={onBack}>
-            返回
+            {en ? 'Back' : '返回'}
           </Button>
         ) : null}
         {page !== undefined && totalPages !== undefined ? (
