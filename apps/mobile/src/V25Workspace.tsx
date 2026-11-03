@@ -1,5 +1,14 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  PanResponder,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import {
   BookOpen,
   Camera,
@@ -20,6 +29,8 @@ import { MaterialComposer } from './components/MaterialComposer';
 import { Reader } from './components/Reader';
 import { RecordingDialog } from './components/RecordingDialog';
 import { CameraDialog } from './components/CameraDialog';
+import { ExportDialog } from './components/ExportDialog';
+import type { WorkSettingsValue } from './components/BookSettings';
 import type { Locale } from './i18n';
 
 type Tab = 'write' | 'work' | 'me';
@@ -71,11 +82,93 @@ export function V25Workspace({
   const [readingMotion, setReadingMotion] = useState(library.settings.readingMotion);
   const [showSettings, setShowSettings] = useState(false);
   const [captureMode, setCaptureMode] = useState<'voice' | 'photo' | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [planIgnored, setPlanIgnored] = useState(false);
+  const [planStep, setPlanStep] = useState('');
+  const [pendingEvidenceId, setPendingEvidenceId] = useState<string>();
+  const [editing, setEditing] = useState(false);
+  const [editText, setEditText] = useState('');
+  const [workTitle, setWorkTitle] = useState(library.settings.bookTitle);
+  const [workSettings, setWorkSettings] = useState<WorkSettingsValue>({
+    world: '',
+    characters: '',
+    environment: '',
+    rules: '',
+    tone: '温柔',
+    genre: '小说',
+    viewpoint: '第一人称',
+    style: '短句',
+    length: '短篇',
+    pace: '慢',
+    structure: 'unit',
+    taboo: '',
+  });
+
+  useEffect(() => {
+    let active = true;
+    void controller.vault.getSecret('v25-work-settings').then((raw) => {
+      if (!active || !raw) return;
+      try {
+        const parsed = JSON.parse(raw) as Partial<WorkSettingsValue>;
+        setWorkSettings((current) => ({ ...current, ...parsed }));
+        if (parsed.structure === 'unit' || parsed.structure === 'serial') setStructure(parsed.structure);
+      } catch {
+        // Ignore an invalid optional settings secret and keep defaults.
+      }
+    });
+    void controller.vault.getSecret('v25-work-state').then((raw) => {
+      if (!active || !raw) return;
+      try {
+        const parsed = JSON.parse(raw) as { accepted?: StoryDraft[]; draft?: StoryDraft | null };
+        if (Array.isArray(parsed.accepted)) setAccepted(parsed.accepted);
+        if (parsed.draft) setDraft(parsed.draft);
+      } catch {
+        // Ignore an invalid optional workspace snapshot.
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [controller]);
+
+  useEffect(() => {
+    void controller.vault.setSecret('v25-work-state', JSON.stringify({ accepted, draft }));
+  }, [accepted, controller, draft]);
+
+  useEffect(() => {
+    if (!pendingEvidenceId) return;
+    const page = library.pages.find((item) => item.evidenceIds.includes(pendingEvidenceId));
+    const version = page?.versions.find((item) => item.id === page.currentVersionId);
+    if (!page || !version || version.source !== 'ai') return;
+    setDraft({
+      id: pendingEvidenceId,
+      title: version.title || '未命名故事',
+      text: [version.statements.map((item) => item.text).join('\n\n'), version.imaginedText]
+        .filter(Boolean)
+        .join('\n\n'),
+      scope: structure,
+      status: 'draft',
+    });
+    setPendingEvidenceId(undefined);
+    setBusy(false);
+    setNotice(en ? 'Draft ready' : '草稿已生成');
+  }, [en, library.pages, pendingEvidenceId, structure]);
 
   const materials = useMemo(
     () => [...library.evidence].sort((a, b) => b.occurredOn.localeCompare(a.occurredOn)),
     [library.evidence],
   );
+  const pendingPage = pendingEvidenceId
+    ? library.pages.find((item) => item.evidenceIds.includes(pendingEvidenceId))
+    : undefined;
+  const pendingJob = pendingPage
+    ? [...library.jobs]
+        .reverse()
+        .find(
+          (item) => item.pageId === pendingPage.id && ['queued', 'running', 'failed'].includes(item.status),
+        )
+    : undefined;
+  const pendingState = pendingJob?.status === 'failed' ? 'failed' : pendingEvidenceId ? 'writing' : 'idle';
   const stories = useMemo(
     () => [
       ...accepted,
@@ -112,17 +205,28 @@ export function V25Workspace({
         .filter(Boolean)
         .join('\n');
       const id = await controller.addEvidence({ type: 'text', text: raw });
-      const title =
-        values.inspiration
-          .trim()
-          .split(/[，。！？\n]/)[0]
-          ?.slice(0, 24) || '今天发生的事';
-      const text =
+      const page = controller.snapshot().pages.find((item) => item.evidenceIds.includes(id));
+      if (!page) throw new Error('PAGE_MISSING');
+      const estimate = await controller.estimate(page.id);
+      if (!estimate.configured || !estimate.disclosure || !estimate.serviceUrl) {
+        setNotice(en ? 'Configure an AI service in Me before writing.' : '请先在“我的”中配置 AI 服务。');
+        return;
+      }
+      await controller.queueDraft(page.id, {
+        authorizedMaxMicros: estimate.estimatedMicros,
+        authorizedDisclosure: estimate.disclosure.revision,
+        authorizedServiceUrl: estimate.serviceUrl,
+      });
+      setPendingEvidenceId(id);
+      setNotice(
         structure === 'unit'
-          ? `AI 生成 · 单元故事\n\n${raw}\n\n这段生活记录被写成一个发生在同一世界里的独立故事。故事保留了这次记录的温度，也留下了继续阅读的空间。`
-          : `AI 生成 · 本节\n\n${raw}\n\n这一节从本次生活记录开始，只使用已经给出的事实，作为当前章节的一段。`;
-      setDraft({ id, title, text, scope: structure, status: 'draft' });
-      setNotice(structure === 'unit' ? '正在写这篇' : '正在写这一节');
+          ? en
+            ? 'Writing this story'
+            : '正在写这篇'
+          : en
+            ? 'Writing this section'
+            : '正在写这一节',
+      );
     } catch {
       setNotice('这次没写成，重试');
     } finally {
@@ -130,12 +234,80 @@ export function V25Workspace({
     }
   };
 
-  const acceptDraft = () => {
+  const acceptDraft = async () => {
     if (!draft) return;
+    const draftId = draft.id ?? '';
+    const page = controller
+      .snapshot()
+      .pages.find((item) => item.id === draftId || item.evidenceIds.includes(draftId));
+    if (page) await controller.setPageStatus(page.id, 'accepted').catch(() => undefined);
     setAccepted((items) => [...items, { ...draft, status: 'accepted' }]);
     setDraft(null);
     setNotice(en ? 'Accepted' : '已收下');
     setTab('work');
+  };
+
+  const rewriteDraft = async () => {
+    if (!draft) return;
+    const draftId = draft.id ?? '';
+    const page = controller
+      .snapshot()
+      .pages.find((item) => item.id === draftId || item.evidenceIds.includes(draftId));
+    if (!page) {
+      setNotice(en ? 'The source page is no longer available.' : '找不到这次素材。');
+      return;
+    }
+    setBusy(true);
+    try {
+      const estimate = await controller.estimate(page.id);
+      if (!estimate.configured || !estimate.disclosure || !estimate.serviceUrl)
+        throw new Error('AI_NOT_CONFIGURED');
+      await controller.queueDraft(page.id, {
+        authorizedMaxMicros: estimate.estimatedMicros,
+        authorizedDisclosure: estimate.disclosure.revision,
+        authorizedServiceUrl: estimate.serviceUrl,
+      });
+      const sourceId = page.evidenceIds[0];
+      if (!sourceId) throw new Error('SOURCE_MISSING');
+      setPendingEvidenceId(sourceId);
+      setDraft(null);
+      setNotice(en ? 'Rewriting' : '正在重写');
+    } catch {
+      setNotice(en ? 'Rewrite failed. Try again.' : '这次没写成，重试');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const startEdit = (story: StoryDraft | null) => {
+    if (!story) return;
+    setEditText(story.text);
+    setEditing(true);
+  };
+
+  const saveEdit = async () => {
+    if (!draft || !editText.trim()) return;
+    const next = {
+      ...draft,
+      text: editText.trim(),
+      status: draft.status === 'accepted' ? ('accepted' as const) : ('draft' as const),
+    };
+    const draftId = draft.id ?? '';
+    const page = controller
+      .snapshot()
+      .pages.find((item) => item.id === draftId || item.evidenceIds.includes(draftId));
+    if (page)
+      await controller
+        .edit(
+          page.id,
+          page.versions.find((item) => item.id === page.currentVersionId)?.title || draft.title,
+          editText.trim(),
+        )
+        .catch(() => undefined);
+    setDraft(next);
+    setAccepted((items) => items.map((item) => (item.id === next.id ? next : item)));
+    setEditing(false);
+    setNotice(en ? 'Saved' : '已保存');
   };
 
   const nav = [
@@ -216,13 +388,12 @@ export function V25Workspace({
               onStructure={setStructure}
               onOpenDraft={() => draft && setView('reader')}
               onAccept={acceptDraft}
-              onRewrite={() =>
-                draft &&
-                setDraft({ ...draft, text: `${draft.text}\n\n这次重写保留原始素材，换一个更克制的叙述。` })
-              }
+              onRewrite={() => void rewriteDraft()}
               onVoice={() => setCaptureMode('voice')}
               onPhoto={() => setCaptureMode('photo')}
               locale={locale}
+              pendingState={pendingState}
+              onRetry={pendingJob?.id ? () => void controller.retry(pendingJob.id) : undefined}
             />
           )}
           {tab === 'work' && (
@@ -239,6 +410,22 @@ export function V25Workspace({
                 setShowSettings(true);
               }}
               locale={locale}
+              onExport={() => setExportOpen(true)}
+              planIgnored={planIgnored}
+              planStep={planStep}
+              onPlanNext={() =>
+                setPlanStep(stories.length ? '换一个独立的生活片段作为下一篇' : '先记录今天发生的事')
+              }
+              onPlanIgnore={() => setPlanIgnored(true)}
+              onAccept={acceptDraft}
+              onRewrite={rewriteDraft}
+              onEdit={() => startEdit(draft)}
+              title={workTitle}
+              onTitleChange={setWorkTitle}
+              onSaveTitle={async () => {
+                await controller.saveSettings({ bookTitle: workTitle });
+                setNotice(en ? 'Saved' : '已保存');
+              }}
             />
           )}
           {tab === 'me' && (
@@ -249,9 +436,21 @@ export function V25Workspace({
               setShowSettings={setShowSettings}
               controller={controller}
               library={library}
+              workSettings={workSettings}
+              onWorkSettingsChange={(value: WorkSettingsValue) => {
+                setWorkSettings(value);
+                setStructure(value.structure);
+              }}
+              onSaveWorkSettings={async (value: WorkSettingsValue) => {
+                await controller.vault.setSecret('v25-work-settings', JSON.stringify(value));
+                setWorkSettings(value);
+                setStructure(value.structure);
+                setNotice(en ? 'Saved' : '已保存');
+              }}
               locale={locale}
               onLocaleChange={onLocaleChange}
               onSignOut={onSignOut}
+              onExport={() => setExportOpen(true)}
             />
           )}
         </ScrollView>
@@ -292,6 +491,29 @@ export function V25Workspace({
             setNotice('照片素材已保存');
           }}
         />
+      )}
+      {exportOpen && <ExportDialog controller={controller} onClose={() => setExportOpen(false)} />}
+      {editing && draft && (
+        <View style={styles.overlay}>
+          <View style={styles.editorCard}>
+            <Text style={styles.cardTitle}>{en ? 'Edit story' : '编辑故事'}</Text>
+            <TextInput
+              value={editText}
+              onChangeText={setEditText}
+              multiline
+              autoFocus
+              style={styles.editorInput}
+            />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Pressable onPress={() => setEditing(false)} style={styles.secondaryButton}>
+                <Text style={styles.secondaryText}>{en ? 'Cancel' : '取消'}</Text>
+              </Pressable>
+              <Pressable onPress={() => void saveEdit()} style={styles.primaryButton}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '600' }}>{en ? 'Save' : '保存'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
       )}
     </View>
   );
@@ -352,6 +574,8 @@ function WriteTab({
   onVoice,
   onPhoto,
   locale,
+  pendingState,
+  onRetry,
 }: any) {
   return (
     <View style={{ gap: 20 }}>
@@ -364,6 +588,7 @@ function WriteTab({
         onPhoto={onPhoto}
         locale={locale}
       />
+      {pendingState !== 'idle' && <TaskCard state={pendingState} locale={locale} onRetry={onRetry} />}
       {draft && (
         <DraftCard
           draft={draft}
@@ -397,6 +622,17 @@ function WorkTab({
   onPortrait,
   onSettings,
   locale,
+  onExport,
+  planIgnored,
+  planStep,
+  onPlanNext,
+  onPlanIgnore,
+  onAccept,
+  onRewrite,
+  onEdit,
+  title,
+  onTitleChange,
+  onSaveTitle,
 }: {
   stories: StoryDraft[];
   draft: StoryDraft | null;
@@ -404,20 +640,41 @@ function WorkTab({
   onPortrait: () => void;
   onSettings: () => void;
   locale: Locale;
+  onExport: () => void;
+  planIgnored: boolean;
+  planStep: string;
+  onPlanNext: () => void;
+  onPlanIgnore: () => void;
+  onAccept: () => void;
+  onRewrite: () => void;
+  onEdit: () => void;
+  title: string;
+  onTitleChange: (value: string) => void;
+  onSaveTitle: () => void | Promise<void>;
 }) {
   return (
     <View style={{ gap: 20 }}>
       <View style={[styles.card, { backgroundColor: colors.paper, borderColor: '#E9E2D7' }]}>
         <Text style={{ color: colors.paperInk, fontSize: 13 }}>作品</Text>
-        <Text style={{ color: colors.paperInk, fontFamily: 'serif', fontSize: 30, marginTop: 8 }}>
-          未命名作品
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <TextInput
+            value={title}
+            onChangeText={onTitleChange}
+            onBlur={() => void onSaveTitle()}
+            style={{ color: colors.paperInk, fontFamily: 'serif', fontSize: 30, marginTop: 8, flex: 1 }}
+            accessibilityLabel={locale === 'en' ? 'Work title' : '作品名'}
+          />
+        </View>
         <Text style={{ color: colors.muted, marginTop: 5 }}>短篇 · 第一人称 · 温柔</Text>
       </View>
       <AIPlanCard
-        nextStep={stories.length ? '把下一段生活记录写成一个新的单元故事' : '写下第一段生活记录'}
-        onNext={() => undefined}
-        onIgnore={() => undefined}
+        nextStep={
+          planIgnored
+            ? undefined
+            : planStep || (stories.length ? '把下一段生活记录写成一个新的单元故事' : '写下第一段生活记录')
+        }
+        onNext={onPlanNext}
+        onIgnore={onPlanIgnore}
         locale={locale}
       />
       <Pressable onPress={onSettings} style={styles.cardLink}>
@@ -435,9 +692,9 @@ function WorkTab({
       {draft && (
         <DraftCard
           draft={draft}
-          onAccept={() => undefined}
-          onRewrite={() => undefined}
-          onEdit={() => undefined}
+          onAccept={onAccept}
+          onRewrite={onRewrite}
+          onEdit={onEdit}
           onRead={() => onRead(draft)}
           compact
           locale={locale}
@@ -466,14 +723,53 @@ function WorkTab({
         <Text style={styles.cardTitle}>成书</Text>
         <Text style={{ color: colors.muted }}>只汇总已收下的内容。</Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Pressable style={styles.secondaryButton}>
+          <Pressable onPress={onExport} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>导出 PDF</Text>
           </Pressable>
-          <Pressable style={styles.secondaryButton}>
+          <Pressable onPress={onExport} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>导出 EPUB</Text>
           </Pressable>
         </View>
       </View>
+    </View>
+  );
+}
+
+function TaskCard({
+  state,
+  locale,
+  onRetry,
+}: {
+  state: 'writing' | 'failed';
+  locale: Locale;
+  onRetry?: () => void;
+}) {
+  const en = locale === 'en';
+  return (
+    <View style={styles.taskCard} accessibilityRole="alert">
+      <Text style={styles.cardTitle}>
+        {state === 'failed'
+          ? en
+            ? 'It did not work this time.'
+            : '这次没写成'
+          : en
+            ? 'Writing'
+            : '正在写这篇'}
+      </Text>
+      <Text style={{ color: colors.muted }}>
+        {state === 'failed'
+          ? en
+            ? 'Your original material is kept.'
+            : '原始素材已保留。'
+          : en
+            ? 'You can leave this page.'
+            : '可以离开这个页面。'}
+      </Text>
+      {state === 'failed' && onRetry ? (
+        <Pressable onPress={onRetry} style={styles.secondaryButton}>
+          <Text style={styles.secondaryText}>{en ? 'Retry' : '重试'}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -488,6 +784,10 @@ function MeTab({
   locale = 'zh',
   onLocaleChange,
   onSignOut,
+  workSettings,
+  onWorkSettingsChange,
+  onSaveWorkSettings,
+  onExport,
 }: any) {
   const en = locale === 'en';
   return (
@@ -497,7 +797,9 @@ function MeTab({
         <Text style={{ color: colors.ink, flex: 1 }}>{en ? 'Work settings' : '作品设定'}</Text>
         <ChevronRight size={18} color={colors.muted} />
       </Pressable>
-      {showSettings && <BookSettings controller={controller} library={library} />}
+      {showSettings && (
+        <BookSettings value={workSettings} onChange={onWorkSettingsChange} onSave={onSaveWorkSettings} />
+      )}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>{en ? 'Writing preferences' : '写作偏好'}</Text>
         <View style={styles.settingRow}>
@@ -521,10 +823,10 @@ function MeTab({
             : '原始生活记录始终保留在这本作品里。故事标记为 AI 生成 / 虚构。'}
         </Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-          <Pressable style={styles.secondaryButton}>
+          <Pressable onPress={onExport} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>{en ? 'Export PDF' : '导出 PDF'}</Text>
           </Pressable>
-          <Pressable style={styles.secondaryButton}>
+          <Pressable onPress={onExport} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>{en ? 'Export EPUB' : '导出 EPUB'}</Text>
           </Pressable>
         </View>
@@ -566,6 +868,35 @@ function PortraitView({
   onBack: () => void;
   desktop: boolean;
 }) {
+  const [ratio, setRatio] = useState(0.5);
+  const [trackSize, setTrackSize] = useState(0);
+  const ratioRef = useRef(0.5);
+  ratioRef.current = ratio;
+  const dragStart = useRef(0.5);
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => {
+          dragStart.current = ratioRef.current;
+        },
+        onPanResponderMove: (_, gesture) => {
+          if (!trackSize) return;
+          const delta = desktop ? gesture.dx : gesture.dy;
+          setRatio(Math.max(0, Math.min(1, dragStart.current + delta / trackSize)));
+        },
+        onPanResponderRelease: () => {
+          const current = ratioRef.current;
+          setRatio(
+            current <= 0.08 ? 0 : current >= 0.92 ? 1 : Math.abs(current - 0.5) <= 0.08 ? 0.5 : current,
+          );
+        },
+      }),
+    [desktop, trackSize],
+  );
+  const realSize = desktop ? { width: `${ratio * 100}%` } : { height: `${ratio * 100}%` };
+  const imaginedSize = desktop ? { width: `${(1 - ratio) * 100}%` } : { height: `${(1 - ratio) * 100}%` };
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View
@@ -582,8 +913,24 @@ function PortraitView({
         </Pressable>
         <Text style={{ color: colors.ink, fontSize: 24, fontWeight: '600' }}>双面画像</Text>
       </View>
-      <View style={{ flex: 1, flexDirection: desktop ? 'row' : 'column', position: 'relative' }}>
-        <View style={{ flex: 1, padding: 24, backgroundColor: '#E7EEF7', justifyContent: 'center' }}>
+      <View
+        onLayout={(event) =>
+          setTrackSize(desktop ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)
+        }
+        style={{
+          flex: 1,
+          flexDirection: desktop ? 'row' : 'column',
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+        {...panResponder.panHandlers}
+      >
+        <View
+          style={[
+            { padding: 24, backgroundColor: '#E7EEF7', justifyContent: 'center', overflow: 'hidden' },
+            realSize as any,
+          ]}
+        >
           <Text style={{ color: colors.muted, fontSize: 13 }}>真实的你</Text>
           <Text style={{ color: colors.ink, fontSize: 22, marginTop: 8 }}>
             {materials.length ? materials[0].text : '先记录今天。'}
@@ -591,19 +938,47 @@ function PortraitView({
         </View>
         <View
           style={{
-            position: desktop ? 'absolute' : 'relative',
-            alignSelf: desktop ? 'center' : undefined,
+            position: 'absolute',
+            left: desktop ? `${Math.max(0, ratio * 100 - 10)}%` : 0,
+            top: desktop ? 0 : `${Math.max(0, ratio * 100 - 10)}%`,
             width: desktop ? 160 : '100%',
             height: desktop ? '100%' : 96,
             backgroundColor: 'rgba(255,255,255,0.48)',
           }}
         />
-        <View style={{ flex: 1, padding: 24, backgroundColor: colors.paper, justifyContent: 'center' }}>
+        <View
+          style={[
+            { padding: 24, backgroundColor: colors.paper, justifyContent: 'center', overflow: 'hidden' },
+            imaginedSize as any,
+          ]}
+        >
           <Text style={{ color: colors.muted, fontSize: 13 }}>想象中的你 · AI 生成 / 虚构</Text>
           <Text style={{ color: colors.paperInk, fontFamily: 'serif', fontSize: 22, marginTop: 8 }}>
             {stories.at(-1)?.text.slice(0, 180) || 'AI 还没写。'}
           </Text>
         </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20 }}>
+        {(
+          [
+            ['real', '真实的你'],
+            ['dual', '对比'],
+            ['imagined', '想象中的你'],
+          ] as const
+        ).map(([key, label]) => (
+          <Pressable
+            key={key}
+            onPress={() => setRatio(key === 'real' ? 1 : key === 'imagined' ? 0 : 0.5)}
+            style={[
+              styles.secondaryButton,
+              Math.abs(ratio - (key === 'real' ? 1 : key === 'imagined' ? 0 : 0.5)) < 0.01 && {
+                backgroundColor: '#DDEBFF',
+              },
+            ]}
+          >
+            <Text style={styles.secondaryText}>{label}</Text>
+          </Pressable>
+        ))}
       </View>
     </View>
   );
@@ -674,4 +1049,45 @@ const styles = {
     paddingBottom: 8,
   } as any,
   navItem: { minWidth: 64, alignItems: 'center', gap: 4 } as any,
+  taskCard: {
+    backgroundColor: '#E8F2FF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#BCD8FF',
+    padding: 18,
+    gap: 8,
+  } as any,
+  overlay: {
+    position: 'absolute',
+    inset: 0,
+    backgroundColor: 'rgba(0,0,0,0.34)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  } as any,
+  editorCard: {
+    width: '100%',
+    maxWidth: 680,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    padding: 20,
+    gap: 16,
+  } as any,
+  editorInput: {
+    minHeight: 260,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 12,
+    padding: 14,
+    color: colors.ink,
+    textAlignVertical: 'top',
+  } as any,
+  primaryButton: {
+    minHeight: 44,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    backgroundColor: colors.blue,
+    justifyContent: 'center',
+    alignItems: 'center',
+  } as any,
 };

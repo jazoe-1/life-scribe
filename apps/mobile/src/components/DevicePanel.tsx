@@ -233,7 +233,7 @@ export function DevicePanel({ controller, library }: { controller: BookControlle
           </Button>
         </View>
       )}
-      <Button variant="quiet" disabled={busy} onPress={() => void act(async () => {})}>
+      <Button variant="quiet" disabled={busy} onPress={() => void act(refresh)}>
         刷新设备与配对请求
       </Button>
       {invitation && invitations.some((item) => item.id === invitation.id) && (
