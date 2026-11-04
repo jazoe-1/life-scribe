@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Hint, serif, usePalette, useReducedMotion } from '@life/ui';
 import type { StoryDraft } from './DraftCard';
 import type { Locale } from '../i18n';
@@ -48,15 +48,22 @@ export function Reader({
   const resolvedTitle = story?.title ?? title ?? (en ? 'Untitled story' : '未命名故事');
   const resolvedLabel = label ?? (en ? 'Unit story' : '单元故事');
   const resolvedText = story?.text ?? text ?? '';
-  const opacity = useRef(new Animated.Value(0)).current;
+  const turnProgress = useRef(new Animated.Value(0)).current;
+  const opacity = turnProgress.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 0.82, 1] });
+  const translateX = turnProgress.interpolate({ inputRange: [0, 1], outputRange: [28, 0] });
+  const rotateY = turnProgress.interpolate({ inputRange: [0, 1], outputRange: ['-8deg', '0deg'] });
   useEffect(() => {
-    opacity.setValue(0);
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: reduced || !readingMotion ? 120 : 360,
-      useNativeDriver: true,
-    }).start();
-  }, [opacity, reduced, readingMotion, resolvedTitle, resolvedText]);
+    turnProgress.setValue(0);
+    const duration = reduced || !readingMotion ? 120 : 360;
+    Animated.parallel([
+      Animated.timing(turnProgress, {
+        toValue: 1,
+        duration,
+        easing: reduced || !readingMotion ? Easing.out(Easing.quad) : Easing.inOut(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [turnProgress, reduced, readingMotion, resolvedTitle, resolvedText, page]);
   return (
     <View
       testID="reader"
@@ -89,7 +96,15 @@ export function Reader({
           </Text>
         ) : null}
       </View>
-      <Animated.View style={{ flex: 1, opacity }}>
+      <Animated.View
+        style={{
+          flex: 1,
+          opacity,
+          backfaceVisibility: 'hidden',
+          transform:
+            readingMotion && !reduced ? [{ perspective: 1000 }, { rotateY }, { translateX }] : undefined,
+        }}
+      >
         <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 28, paddingTop: 4 }}>
           <Text selectable style={{ color: c.paperInk, fontFamily: serif, fontSize: 16, lineHeight: 30 }}>
             {resolvedText}

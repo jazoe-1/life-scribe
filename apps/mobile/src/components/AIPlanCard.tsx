@@ -20,6 +20,7 @@ export type AIPlanCardProps = {
   onIgnore?: () => void | Promise<void>;
   onToggle?: () => void;
   locale?: Locale;
+  busy?: boolean;
 };
 
 /** Read-only AI plan. It deliberately has no goal input. */
@@ -31,6 +32,7 @@ export function AIPlanCard({
   onIgnore,
   onToggle,
   locale = 'zh',
+  busy = false,
 }: AIPlanCardProps) {
   const c = usePalette();
   const en = locale === 'en';
@@ -73,9 +75,13 @@ export function AIPlanCard({
             <Hint>{en ? 'No next step yet.' : '还没有下一步。'}</Hint>
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {onNext ? <Button onPress={() => void onNext()}>{en ? 'Another' : '换一个'}</Button> : null}
+            {onNext ? (
+              <Button disabled={busy} busy={busy} onPress={() => void onNext()}>
+                {busy ? (en ? 'Generating…' : '生成中…') : en ? 'Another' : '换一个'}
+              </Button>
+            ) : null}
             {onIgnore ? (
-              <Button variant="quiet" onPress={() => void onIgnore()}>
+              <Button disabled={busy} variant="quiet" onPress={() => void onIgnore()}>
                 {en ? 'Ignore' : '忽略'}
               </Button>
             ) : null}

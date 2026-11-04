@@ -179,6 +179,12 @@ E2E 会先构建正式 Web 产物，再在 8082 端口启动独立静态服务�
 
 私有参考仓库只保存在被忽略的 `.references/`，不随本仓库发布。参考范围见 [阅读记录](docs/REFERENCE-NOTES.md)。
 
-## v1.8 design baseline
+## v2.5 design baseline
 
-The daily shell follows the v1.8 design feedback. See [design feedback](docs/DESIGN-FEEDBACK-V1.8.md), [design goals](docs/GOAL-DESIGN-V1.8.md), and [current goal status](docs/GOAL-STATUS-V1.8.md). Mobile navigation is `回响 / 书 / 社区 / 我的`; settings and materials open from `我的`.
+The current product follows the v2.5 single-record story model. The mobile/Web shell has exactly three destinations: `写 / 作品 / 我的`.
+
+- `写` accepts today’s material, an inspiration, and an optional one-line direction. Each submission creates one unit story or one serial section.
+- `作品` contains drafts, accepted stories, AI plan, work settings, the two-sided portrait, reading, and PDF/EPUB export.
+- `我的` contains work settings, light page-turn preference, language, privacy, export, and sign out.
+
+Stories share one work setting. Original materials remain in the encrypted local library; AI output is marked as generated fiction. The complete baseline is [life-scribe design book v2.5](docs/DESIGN-BOOK-V2.5.md).

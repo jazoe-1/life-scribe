@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Animated,
+  Easing,
   PanResponder,
   Pressable,
   ScrollView,
@@ -85,6 +87,7 @@ export function V25Workspace({
   const [exportOpen, setExportOpen] = useState(false);
   const [planIgnored, setPlanIgnored] = useState(false);
   const [planStep, setPlanStep] = useState('');
+  const [planBusy, setPlanBusy] = useState(false);
   const [pendingEvidenceId, setPendingEvidenceId] = useState<string>();
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState('');
@@ -124,6 +127,15 @@ export function V25Workspace({
         if (parsed.draft) setDraft(parsed.draft);
       } catch {
         // Ignore an invalid optional workspace snapshot.
+      }
+    });
+    void controller.vault.getSecret('v25-ai-plan').then((raw) => {
+      if (!active || !raw) return;
+      try {
+        const parsed = JSON.parse(raw) as { nextStep?: string };
+        if (parsed.nextStep) setPlanStep(parsed.nextStep);
+      } catch {
+        // Ignore an invalid optional plan snapshot.
       }
     });
     return () => {
@@ -189,6 +201,64 @@ export function V25Workspace({
     ],
     [accepted, library.pages],
   );
+
+  const generatePlan = async () => {
+    if (planBusy) return;
+    setPlanBusy(true);
+    try {
+      const settings = Object.entries(workSettings)
+        .filter(([, value]) => String(value).trim())
+        .map(([key, value]) => `${key}=${value}`)
+        .join('；');
+      const recent = materials
+        .slice(0, 5)
+        .map((item) => item.text || item.type)
+        .join('；');
+      const acceptedTitles = stories
+        .slice(-5)
+        .map((story) => story.title)
+        .join('；');
+      const result = await controller.sendAssistantMessage(
+        [
+          '你是 life-scribe 的 AI 计划引擎。请只返回一句“下一步”，不要输出目标、提纲或解释。',
+          '计划必须基于作品设定、最近生活素材和已收下故事；单元故事不要强行连接上一回。',
+          `作品设定：${settings || '尚未设置'}`,
+          `最近素材：${recent || '尚无素材'}`,
+          `已收下故事：${acceptedTitles || '尚无故事'}`,
+        ].join('\n'),
+        'generate',
+      );
+      const message = [...result.messages]
+        .reverse()
+        .find((item) => item.role === 'assistant' && item.text.trim());
+      if (!result.remote || !message) throw new Error('PLAN_GENERATION_UNAVAILABLE');
+      const nextStep = message.text
+        .trim()
+        .split('\n')
+        .find(Boolean)
+        ?.replace(/^下一步[:：]\s*/, '')
+        .trim();
+      if (!nextStep) throw new Error('PLAN_EMPTY');
+      setPlanStep(nextStep);
+      setPlanIgnored(false);
+      await controller.vault.setSecret(
+        'v25-ai-plan',
+        JSON.stringify({ nextStep, generatedAt: new Date().toISOString() }),
+      );
+    } catch {
+      setNotice(
+        en
+          ? 'AI plan is unavailable. Configure the AI service and try again.'
+          : 'AI 计划暂时不可用，请配置 AI 服务后重试。',
+      );
+    } finally {
+      setPlanBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === 'work' && !planStep && !planIgnored) void generatePlan();
+  }, [tab, planStep, planIgnored]);
 
   const submit = async (values: { event: string; inspiration: string; direction: string }) => {
     if (!values.event.trim() && !values.inspiration.trim()) {
@@ -437,10 +507,9 @@ export function V25Workspace({
               onExport={() => setExportOpen(true)}
               planIgnored={planIgnored}
               planStep={planStep}
-              onPlanNext={() =>
-                setPlanStep(stories.length ? '换一个独立的生活片段作为下一篇' : '先记录今天发生的事')
-              }
+              onPlanNext={() => void generatePlan()}
               onPlanIgnore={() => setPlanIgnored(true)}
+              planBusy={planBusy}
               onAccept={acceptDraft}
               onRewrite={rewriteDraft}
               onEdit={() => startEdit(draft)}
@@ -649,6 +718,7 @@ function WorkTab({
   onExport,
   planIgnored,
   planStep,
+  planBusy,
   onPlanNext,
   onPlanIgnore,
   onAccept,
@@ -667,6 +737,7 @@ function WorkTab({
   onExport: () => void;
   planIgnored: boolean;
   planStep: string;
+  planBusy: boolean;
   onPlanNext: () => void;
   onPlanIgnore: () => void;
   onAccept: () => void;
@@ -692,13 +763,10 @@ function WorkTab({
         <Text style={{ color: colors.muted, marginTop: 5 }}>短篇 · 第一人称 · 温柔</Text>
       </View>
       <AIPlanCard
-        nextStep={
-          planIgnored
-            ? undefined
-            : planStep || (stories.length ? '把下一段生活记录写成一个新的单元故事' : '写下第一段生活记录')
-        }
+        nextStep={planIgnored ? undefined : planStep}
         onNext={onPlanNext}
         onIgnore={onPlanIgnore}
+        busy={planBusy}
         locale={locale}
       />
       <Pressable onPress={onSettings} style={styles.cardLink}>
@@ -864,9 +932,9 @@ function MeTab({
       <View style={styles.card}>
         <Text style={styles.cardTitle}>{en ? 'Writing preferences' : '写作偏好'}</Text>
         <View style={styles.settingRow}>
-          <Text style={{ color: colors.ink, flex: 1 }}>{en ? 'Page turn effect' : '翻页效果'}</Text>
+          <Text style={{ color: colors.ink, flex: 1 }}>{en ? 'Light page turn' : '轻翻效果'}</Text>
           <Switch
-            accessibilityLabel={en ? 'Page turn effect' : '翻页效果'}
+            accessibilityLabel={en ? 'Light page turn' : '轻翻效果'}
             value={readingMotion}
             onValueChange={(value) => {
               setReadingMotion(value);
@@ -931,9 +999,29 @@ function PortraitView({
 }) {
   const [ratio, setRatio] = useState(0.5);
   const [trackSize, setTrackSize] = useState(0);
+  const animatedRatio = useRef(new Animated.Value(0.5)).current;
   const ratioRef = useRef(0.5);
   ratioRef.current = ratio;
   const dragStart = useRef(0.5);
+  const updateRatio = (next: number, animate: boolean) => {
+    const clamped = Math.max(0, Math.min(1, next));
+    setRatio(clamped);
+    if (animate) {
+      Animated.timing(animatedRatio, {
+        toValue: clamped,
+        duration: 420,
+        easing: Easing.inOut(Easing.cubic),
+        useNativeDriver: false,
+      }).start();
+    } else {
+      animatedRatio.setValue(clamped);
+    }
+  };
+  const snapRatio = (current: number) => {
+    const snapped =
+      current <= 0.08 ? 0 : current >= 0.92 ? 1 : Math.abs(current - 0.5) <= 0.08 ? 0.5 : current;
+    updateRatio(snapped, true);
+  };
   const panResponder = useMemo(
     () =>
       PanResponder.create({
@@ -945,19 +1033,25 @@ function PortraitView({
         onPanResponderMove: (_, gesture) => {
           if (!trackSize) return;
           const delta = desktop ? gesture.dx : gesture.dy;
-          setRatio(Math.max(0, Math.min(1, dragStart.current + delta / trackSize)));
+          updateRatio(dragStart.current + delta / trackSize, false);
         },
         onPanResponderRelease: () => {
           const current = ratioRef.current;
-          setRatio(
-            current <= 0.08 ? 0 : current >= 0.92 ? 1 : Math.abs(current - 0.5) <= 0.08 ? 0.5 : current,
-          );
+          snapRatio(current);
         },
       }),
     [desktop, trackSize],
   );
-  const realSize = desktop ? { width: `${ratio * 100}%` } : { height: `${ratio * 100}%` };
-  const imaginedSize = desktop ? { width: `${(1 - ratio) * 100}%` } : { height: `${(1 - ratio) * 100}%` };
+  const realSize = desktop
+    ? { width: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }
+    : { height: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) };
+  const imaginedSize = desktop
+    ? { width: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }) }
+    : { height: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }) };
+  const fusionOffset = animatedRatio.interpolate({
+    inputRange: [0, 1],
+    outputRange: desktop ? ['-80px', '100%'] : ['-48px', '100%'],
+  });
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View
@@ -997,14 +1091,21 @@ function PortraitView({
             {materials.length ? materials[0].text : '先记录今天。'}
           </Text>
         </View>
-        <View
+        <Animated.View
           style={{
             position: 'absolute',
-            left: desktop ? `${Math.max(0, ratio * 100 - 10)}%` : 0,
-            top: desktop ? 0 : `${Math.max(0, ratio * 100 - 10)}%`,
+            left: desktop ? fusionOffset : 0,
+            top: desktop ? 0 : fusionOffset,
             width: desktop ? 160 : '100%',
             height: desktop ? '100%' : 96,
-            backgroundColor: 'rgba(255,255,255,0.48)',
+            borderRadius: desktop ? 80 : 48,
+            backgroundColor: 'rgba(255,255,255,0.36)',
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.55)',
+            zIndex: 2,
+            ...(typeof document !== 'undefined'
+              ? { backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)' }
+              : {}),
           }}
         />
         <View
@@ -1029,7 +1130,7 @@ function PortraitView({
         ).map(([key, label]) => (
           <Pressable
             key={key}
-            onPress={() => setRatio(key === 'real' ? 1 : key === 'imagined' ? 0 : 0.5)}
+            onPress={() => updateRatio(key === 'real' ? 1 : key === 'imagined' ? 0 : 0.5, true)}
             style={[
               styles.secondaryButton,
               Math.abs(ratio - (key === 'real' ? 1 : key === 'imagined' ? 0 : 0.5)) < 0.01 && {
