@@ -1048,10 +1048,8 @@ function PortraitView({
   const imaginedSize = desktop
     ? { width: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }) }
     : { height: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }) };
-  const fusionOffset = animatedRatio.interpolate({
-    inputRange: [0, 1],
-    outputRange: desktop ? ['-80px', '100%'] : ['-48px', '100%'],
-  });
+  const fusionOffset = animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['-80px', '100%'] });
+  const glassOffset = animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['-48px', '100%'] });
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View
@@ -1097,12 +1095,27 @@ function PortraitView({
             left: desktop ? fusionOffset : 0,
             top: desktop ? 0 : fusionOffset,
             width: desktop ? 160 : '100%',
-            height: desktop ? '100%' : 96,
+            height: desktop ? '100%' : 160,
             borderRadius: desktop ? 80 : 48,
+            backgroundColor: 'rgba(233,116,75,0.14)',
+            borderWidth: 1,
+            borderColor: 'rgba(233,116,75,0.28)',
+            zIndex: 2,
+          }}
+        />
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: desktop ? glassOffset : 0,
+            top: desktop ? 0 : glassOffset,
+            width: desktop ? 96 : '100%',
+            height: desktop ? '100%' : 96,
+            borderRadius: desktop ? 48 : 48,
             backgroundColor: 'rgba(255,255,255,0.36)',
             borderWidth: 1,
             borderColor: 'rgba(255,255,255,0.55)',
-            zIndex: 2,
+            zIndex: 3,
             ...(typeof document !== 'undefined'
               ? { backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)' }
               : {}),
