@@ -25,6 +25,7 @@
     "test:e2e": "playwright test",
     "test:serve": "node scripts/serve-web.mjs",
     "test:api": "pnpm --filter @life/api test:e2e-server",
+    "test:ccswitch-glm": "node scripts/test-ccswitch-glm.mjs",
     "preview": "node scripts/serve-web.mjs --skip-build",
     "format": "biome format --write .",
     "format:check": "biome format .",
