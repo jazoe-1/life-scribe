@@ -18,6 +18,7 @@ jobs:
       - run: pnpm check:infra
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - run: pnpm test:e2e:v25
   desktop:
     strategy:
       matrix:
@@ -37,6 +38,10 @@ jobs:
       - run: pnpm test:desktop:storage
       - if: runner.os == 'Windows'
         run: pnpm test:desktop:smoke
+      - if: runner.os == 'Windows'
+        run: pnpm exec playwright install chromium
+      - if: runner.os == 'Windows'
+        run: pnpm test:e2e:v25
       - if: always() && runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
@@ -46,3 +51,4 @@ jobs:
             .work/desktop-smoke/**/failure.txt
             .work/desktop-smoke/**/*.png
             .work/desktop-smoke/**/*.pdf
+            test-results/**
