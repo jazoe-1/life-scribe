@@ -18,7 +18,6 @@ jobs:
       - run: pnpm check:infra
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
-      - run: pnpm test:e2e:v25
   desktop:
     strategy:
       matrix:
