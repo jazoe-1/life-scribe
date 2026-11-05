@@ -158,12 +158,13 @@ pnpm typecheck
 pnpm test
 pnpm build:web
 pnpm test:e2e
+pnpm test:e2e:legacy  # only when checking the archived v1.8 shell
 pnpm format:check
 ```
 
 单元/集成测试覆盖丢失响应后的任务去重、预算并发预留、删除与执行竞争、加密存储恢复、离线并发保存、旧生成结果覆盖保护及来源约束。真实供应商、真机和容器验收单独记录，不用测试替身的结果冒充通过。
 
-E2E 会先构建正式 Web 产物，再在 8082 端口启动独立静态服务；受限环境可用 `PREVIEW_PORT` 覆盖端口，并用 `REUSE_E2E_SERVERS=1` 复用已启动的静态服务和协议夹具。4010 端口仅为测试启用本地模型协议夹具，不读取真实模型凭据。浏览器麦克风使用合成测试音源，验证实际 MediaRecorder 保存、授权上传和回听。开发界面仍使用 8081。`pnpm preview` 可查看已经构建好的 Web 产物。
+E2E 会先构建正式 Web 产物，再在 8082 端口启动独立静态服务；当前默认套件是 v2.5（桌面与 mobile-web），覆盖登录、三入口、AI 计划只读、素材输入、作品设定、轻翻偏好、导出入口和双面图像交叠。`pnpm test:e2e:legacy` 仅保留旧 v1.8 选择器套件，供历史回归检查，不作为 v2.5 CI 验收。受限环境可用 `PREVIEW_PORT` 覆盖端口，并用 `REUSE_E2E_SERVERS=1` 复用已启动的静态服务和协议夹具。4010 端口仅为测试启用本地模型协议夹具，不读取真实模型凭据。浏览器麦克风使用合成测试音源，验证实际 MediaRecorder 保存、授权上传和回听。开发界面仍使用 8081。`pnpm preview` 可查看已经构建好的 Web 产物。
 
 ## 目录
 

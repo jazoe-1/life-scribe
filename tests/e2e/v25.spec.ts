@@ -15,6 +15,15 @@ function nav(page: Page, name: string) {
 }
 
 test.describe('v2.5 workspace @v25', () => {
+  test('switches the login copy between Chinese and English @v25', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByText('登录', { exact: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
+    await expect(page.getByText('Sign in', { exact: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: '切换中文', exact: true }).click();
+    await expect(page.getByText('登录', { exact: true }).first()).toBeVisible();
+  });
+
   test('uses the three-destination shell and keeps the AI plan read-only @v25', async ({ page }) => {
     await signInEnglish(page);
 
@@ -50,6 +59,25 @@ test.describe('v2.5 workspace @v25', () => {
     await page.getByLabel('What happened today', { exact: true }).fill('A quiet walk by the river.');
     await expect(page.getByRole('button', { name: 'Write story', exact: true })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Write chapter', exact: true })).toHaveCount(0);
+  });
+
+  test('saves work settings without introducing a goal field @v25', async ({ page }) => {
+    await signInEnglish(page);
+    await nav(page, 'Me').click();
+    await page.getByText('Work settings', { exact: true }).click();
+    await expect(page.getByTestId('book-settings')).toBeVisible();
+    await page.getByLabel('World', { exact: true }).fill('A quiet coastal town.');
+    await page.getByRole('button', { name: 'Save work settings', exact: true }).click();
+    await expect(page.getByTestId('book-settings')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /goal/i })).toHaveCount(0);
+  });
+
+  test('opens local export choices from Me @v25', async ({ page }) => {
+    await signInEnglish(page);
+    await nav(page, 'Me').click();
+    await page.getByText('Export PDF', { exact: true }).first().click();
+    await expect(page.getByText('把私书带走', { exact: true })).toBeVisible();
+    await expect(page.getByText('全部在本机制作。', { exact: false })).toBeVisible();
   });
 
   test('renders the two portrait images as overlapping layers with the fusion and glass bands @v25', async ({
