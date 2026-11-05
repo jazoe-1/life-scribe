@@ -420,6 +420,7 @@ export function V25Workspace({
         stories={stories}
         onBack={() => setView('home')}
         desktop={desktop}
+        locale={locale}
       />
     );
   }
@@ -777,7 +778,10 @@ function WorkTab({
       <Pressable onPress={onPortrait} style={styles.cardLink}>
         <Sparkles size={18} color={colors.accent} />
         <Text style={{ color: colors.ink, flex: 1 }}>
-          双面画像<Text style={{ color: colors.muted }}> · 真实的你 ↔ 想象中的你</Text>
+          {locale === 'en' ? 'Two-sided portrait' : '双面画像'}
+          <Text style={{ color: colors.muted }}>
+            {locale === 'en' ? ' · The real you ↔ The imagined you' : ' · 真实的你 ↔ 想象中的你'}
+          </Text>
         </Text>
         <ChevronRight size={18} color={colors.muted} />
       </Pressable>
@@ -991,12 +995,15 @@ function PortraitView({
   stories,
   onBack,
   desktop,
+  locale,
 }: {
   materials: any[];
   stories: StoryDraft[];
   onBack: () => void;
   desktop: boolean;
+  locale: Locale;
 }) {
+  const en = locale === 'en';
   const [ratio, setRatio] = useState(0.5);
   const [trackSize, setTrackSize] = useState(0);
   const animatedRatio = useRef(new Animated.Value(0.5)).current;
@@ -1048,8 +1055,14 @@ function PortraitView({
   const imaginedSize = desktop
     ? { width: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }) }
     : { height: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }) };
-  const fusionOffset = animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['-80px', '100%'] });
-  const glassOffset = animatedRatio.interpolate({ inputRange: [0, 1], outputRange: ['-48px', '100%'] });
+  const realImageSize = desktop
+    ? { width: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: [80, trackSize + 80] }) }
+    : { height: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: [80, trackSize + 80] }) };
+  const imaginedImageSize = desktop
+    ? { width: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: [trackSize + 80, 80] }) }
+    : { height: animatedRatio.interpolate({ inputRange: [0, 1], outputRange: [trackSize + 80, 80] }) };
+  const fusionOffset = animatedRatio.interpolate({ inputRange: [0, 1], outputRange: [-80, trackSize] });
+  const glassOffset = animatedRatio.interpolate({ inputRange: [0, 1], outputRange: [-48, trackSize] });
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View
@@ -1061,15 +1074,17 @@ function PortraitView({
           gap: 14,
         }}
       >
-        <Pressable accessibilityLabel="返回" onPress={onBack}>
-          <Text style={{ color: colors.blue }}>返回</Text>
+        <Pressable accessibilityLabel={en ? 'Back' : '返回'} onPress={onBack}>
+          <Text style={{ color: colors.blue }}>{en ? 'Back' : '返回'}</Text>
         </Pressable>
-        <Text style={{ color: colors.ink, fontSize: 24, fontWeight: '600' }}>双面画像</Text>
+        <Text style={{ color: colors.ink, fontSize: 24, fontWeight: '600' }}>
+          {en ? 'Two-sided portrait' : '双面画像'}
+        </Text>
       </View>
       <View
-        onLayout={(event) =>
-          setTrackSize(desktop ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)
-        }
+        onLayout={(event) => {
+          setTrackSize(desktop ? event.nativeEvent.layout.width : event.nativeEvent.layout.height);
+        }}
         style={{
           flex: 1,
           flexDirection: desktop ? 'row' : 'column',
@@ -1078,18 +1093,111 @@ function PortraitView({
         }}
         {...panResponder.panHandlers}
       >
-        <View
+        <Animated.View
+          testID="dual-portrait-real-image"
+          pointerEvents="none"
           style={[
-            { padding: 24, backgroundColor: '#E7EEF7', justifyContent: 'center', overflow: 'hidden' },
-            realSize as any,
+            {
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              overflow: 'hidden',
+              zIndex: 0,
+            },
+            desktop
+              ? { width: realImageSize.width, height: '100%' }
+              : { width: '100%', height: realImageSize.height },
           ]}
         >
-          <Text style={{ color: colors.muted, fontSize: 13 }}>真实的你</Text>
-          <Text style={{ color: colors.ink, fontSize: 22, marginTop: 8 }}>
-            {materials.length ? materials[0].text : '先记录今天。'}
-          </Text>
-        </View>
+          <View
+            style={[
+              {
+                backgroundColor: '#E7EEF7',
+                justifyContent: 'center',
+                overflow: 'hidden',
+              },
+              desktop ? { width: trackSize, height: '100%' } : { width: '100%', height: trackSize },
+            ]}
+          >
+            <View
+              style={{
+                position: 'absolute',
+                width: 220,
+                height: 220,
+                borderRadius: 110,
+                backgroundColor: 'rgba(122,166,209,0.24)',
+                right: -54,
+                top: -42,
+              }}
+            />
+            <View
+              style={{
+                position: 'absolute',
+                width: 180,
+                height: 180,
+                borderRadius: 90,
+                backgroundColor: 'rgba(255,255,255,0.32)',
+                left: -60,
+                bottom: -52,
+              }}
+            />
+          </View>
+        </Animated.View>
         <Animated.View
+          testID="dual-portrait-imagined-image"
+          pointerEvents="none"
+          style={[
+            {
+              position: 'absolute',
+              right: 0,
+              bottom: 0,
+              overflow: 'hidden',
+              zIndex: 1,
+            },
+            desktop
+              ? { width: imaginedImageSize.width, height: '100%' }
+              : { width: '100%', height: imaginedImageSize.height },
+          ]}
+        >
+          <View
+            style={[
+              {
+                position: 'absolute',
+                right: 0,
+                bottom: 0,
+                backgroundColor: colors.paper,
+                justifyContent: 'center',
+                overflow: 'hidden',
+              },
+              desktop ? { width: trackSize, height: '100%' } : { width: '100%', height: trackSize },
+            ]}
+          >
+            <View
+              style={{
+                position: 'absolute',
+                width: 260,
+                height: 260,
+                borderRadius: 130,
+                backgroundColor: 'rgba(233,116,75,0.18)',
+                left: -70,
+                top: -70,
+              }}
+            />
+            <View
+              style={{
+                position: 'absolute',
+                width: 160,
+                height: 160,
+                borderRadius: 80,
+                backgroundColor: 'rgba(255,255,255,0.42)',
+                right: -42,
+                bottom: -36,
+              }}
+            />
+          </View>
+        </Animated.View>
+        <Animated.View
+          testID="dual-portrait-fusion-band"
           style={{
             position: 'absolute',
             left: desktop ? fusionOffset : 0,
@@ -1104,6 +1212,7 @@ function PortraitView({
           }}
         />
         <Animated.View
+          testID="dual-portrait-glass-band"
           pointerEvents="none"
           style={{
             position: 'absolute',
@@ -1121,24 +1230,57 @@ function PortraitView({
               : {}),
           }}
         />
-        <View
+        <Animated.View
+          testID="dual-portrait-real-copy"
+          pointerEvents="none"
           style={[
-            { padding: 24, backgroundColor: colors.paper, justifyContent: 'center', overflow: 'hidden' },
-            imaginedSize as any,
+            { position: 'absolute', left: 0, top: 0, overflow: 'hidden', zIndex: 4 },
+            desktop ? { width: realSize.width, height: '100%' } : { width: '100%', height: realSize.height },
           ]}
         >
-          <Text style={{ color: colors.muted, fontSize: 13 }}>想象中的你 · AI 生成 / 虚构</Text>
-          <Text style={{ color: colors.paperInk, fontFamily: 'serif', fontSize: 22, marginTop: 8 }}>
-            {stories.at(-1)?.text.slice(0, 180) || 'AI 还没写。'}
-          </Text>
-        </View>
+          <View
+            style={[
+              { position: 'absolute', left: 0, top: 0, padding: 24, justifyContent: 'center' },
+              desktop ? { width: trackSize, height: '100%' } : { width: '100%', height: trackSize },
+            ]}
+          >
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{en ? 'The real you' : '真实的你'}</Text>
+            <Text style={{ color: colors.ink, fontSize: 22, marginTop: 8 }}>
+              {materials.length ? materials[0].text : en ? 'Record today first.' : '先记录今天。'}
+            </Text>
+          </View>
+        </Animated.View>
+        <Animated.View
+          testID="dual-portrait-imagined-copy"
+          pointerEvents="none"
+          style={[
+            { position: 'absolute', right: 0, bottom: 0, overflow: 'hidden', zIndex: 4 },
+            desktop
+              ? { width: imaginedSize.width, height: '100%' }
+              : { width: '100%', height: imaginedSize.height },
+          ]}
+        >
+          <View
+            style={[
+              { position: 'absolute', right: 0, bottom: 0, padding: 24, justifyContent: 'center' },
+              desktop ? { width: trackSize, height: '100%' } : { width: '100%', height: trackSize },
+            ]}
+          >
+            <Text style={{ color: colors.muted, fontSize: 13 }}>
+              {en ? 'The imagined you · AI-generated / fiction' : '想象中的你 · AI 生成 / 虚构'}
+            </Text>
+            <Text style={{ color: colors.paperInk, fontFamily: 'serif', fontSize: 22, marginTop: 8 }}>
+              {stories.at(-1)?.text.slice(0, 180) || (en ? 'AI has not written yet.' : 'AI 还没写。')}
+            </Text>
+          </View>
+        </Animated.View>
       </View>
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20 }}>
         {(
           [
-            ['real', '真实的你'],
-            ['dual', '对比'],
-            ['imagined', '想象中的你'],
+            ['real', en ? 'The real you' : '真实的你'],
+            ['dual', en ? 'Compare' : '对比'],
+            ['imagined', en ? 'The imagined you' : '想象中的你'],
           ] as const
         ).map(([key, label]) => (
           <Pressable

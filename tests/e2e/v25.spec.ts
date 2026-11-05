@@ -51,4 +51,27 @@ test.describe('v2.5 workspace @v25', () => {
     await expect(page.getByRole('button', { name: 'Write story', exact: true })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Write chapter', exact: true })).toHaveCount(0);
   });
+
+  test('renders the two portrait images as overlapping layers with the fusion and glass bands @v25', async ({
+    page,
+  }) => {
+    await signInEnglish(page);
+    await nav(page, 'Work').click();
+    await page.getByText('Two-sided portrait', { exact: true }).click();
+
+    await expect(page.getByTestId('dual-portrait-real-image')).toBeVisible();
+    await expect(page.getByTestId('dual-portrait-imagined-image')).toBeVisible();
+    await expect(page.getByTestId('dual-portrait-fusion-band')).toBeVisible();
+    await expect(page.getByTestId('dual-portrait-glass-band')).toBeVisible();
+
+    const real = await page.getByTestId('dual-portrait-real-image').boundingBox();
+    const imagined = await page.getByTestId('dual-portrait-imagined-image').boundingBox();
+    expect(real).not.toBeNull();
+    expect(imagined).not.toBeNull();
+    if ((page.viewportSize()?.width ?? 0) >= 700) {
+      expect((real?.x ?? 0) + (real?.width ?? 0)).toBeGreaterThan(imagined?.x ?? 0);
+    } else {
+      expect((real?.y ?? 0) + (real?.height ?? 0)).toBeGreaterThan(imagined?.y ?? 0);
+    }
+  });
 });
